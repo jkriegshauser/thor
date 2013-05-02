@@ -1,9 +1,9 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * heap.h
  *
- * ** SOETL INTERNAL FILE - NOT FOR APPLICATION USE **
+ * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
  *
  * This file defines STL-compatible functions for managing an array configured as a heap:
  *  is_heap(first,last[,comp]) - returns true if [first, last) is a heap.  Linear time: O(n)
@@ -13,29 +13,29 @@
  *  sort_heap(first,last[,comp]) - turns the heap at [first,last) into a sorted list.  Exponential logarithmic time: O(n*log(n)) worst case
  */
 
-#ifndef SOETL_HEAP_H
-#define SOETL_HEAP_H
+#ifndef THOR_HEAP_H
+#define THOR_HEAP_H
 #pragma once
 
-#ifndef SOETL_BASETYPES_H
+#ifndef THOR_BASETYPES_H
 #include "basetypes.h"
 #endif
 
-#ifndef SOETL_ITERATOR_H
+#ifndef THOR_ITERATOR_H
 #include "iterator.h"
 #endif
 
-#ifndef SOETL_SORT_H
+#ifndef THOR_SORT_H
 #include "sort.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 template <class RandomAccessIterator, class T>
-void __push_heap_internal(RandomAccessIterator first, soetl_diff_type holeindex, soetl_diff_type topindex, T val)
+void __push_heap_internal(RandomAccessIterator first, thor_diff_type holeindex, thor_diff_type topindex, T val)
 {
-    soetl_diff_type parent = (holeindex - 1) / 2;
+    thor_diff_type parent = (holeindex - 1) / 2;
     while (holeindex > topindex && *(first + parent) < val)
     {
         *(first + holeindex) = *(first + parent);
@@ -52,10 +52,10 @@ void __push_heap_type(RandomAccessIterator first, RandomAccessIterator last, T*)
 }
 
 template <class RandomAccessIterator, class T>
-void __adjust_heap_internal(RandomAccessIterator first, soetl_diff_type holeindex, soetl_diff_type length, T val)
+void __adjust_heap_internal(RandomAccessIterator first, thor_diff_type holeindex, thor_diff_type length, T val)
 {
-    soetl_diff_type topindex = holeindex;
-    soetl_diff_type secondchild = 2 * holeindex + 2;
+    thor_diff_type topindex = holeindex;
+    thor_diff_type secondchild = 2 * holeindex + 2;
     while (secondchild < length)
     {
         if (*(first + secondchild) < *(first + (secondchild - 1)))
@@ -83,8 +83,8 @@ void __make_heap_internal(RandomAccessIterator first, RandomAccessIterator last,
         return;
     }
 
-    soetl_diff_type length = last - first;
-    soetl_diff_type parent = (length - 2)/2;
+    thor_diff_type length = last - first;
+    thor_diff_type parent = (length - 2)/2;
 
     for (;;)
     {
@@ -110,10 +110,10 @@ void __pop_heap_type(RandomAccessIterator first, RandomAccessIterator last, T*)
 }
 
 template <class RandomAccessIterator, class StrictWeakOrdering>
-bool __is_heap_internal(RandomAccessIterator first, StrictWeakOrdering comp, soetl_diff_type length)
+bool __is_heap_internal(RandomAccessIterator first, StrictWeakOrdering comp, thor_diff_type length)
 {
-    soetl_diff_type parent = 0;
-    for (soetl_diff_type child = 1; child < length; ++child)
+    thor_diff_type parent = 0;
+    for (thor_diff_type child = 1; child < length; ++child)
     {
         if (comp(*(first+parent), *(first+child)))
             return false;
@@ -132,26 +132,26 @@ less<T> __less_selector(T*)
 template <class RandomAccessIterator>
 void make_heap(RandomAccessIterator first, RandomAccessIterator last)
 {
-    __make_heap_internal(first, last, SOETL_GET_VALUE_TYPE(first, RandomAccessIterator));
+    __make_heap_internal(first, last, THOR_GET_VALUE_TYPE(first, RandomAccessIterator));
 }
 
 template <class RandomAccessIterator>
 void push_heap(RandomAccessIterator first, RandomAccessIterator last) 
 {
-    __push_heap_type(first, last, SOETL_GET_VALUE_TYPE(first, RandomAccessIterator));
+    __push_heap_type(first, last, THOR_GET_VALUE_TYPE(first, RandomAccessIterator));
 }
 
 template <class RandomAccessIterator>
 void pop_heap(RandomAccessIterator first, RandomAccessIterator last)
 {
-    __pop_heap_type(first, last, SOETL_GET_VALUE_TYPE(first, RandomAccessIterator));
+    __pop_heap_type(first, last, THOR_GET_VALUE_TYPE(first, RandomAccessIterator));
 }
 
 template <class RandomAccessIterator>
 bool is_heap(RandomAccessIterator first, RandomAccessIterator last)
 {
-    SOETL_DEBUG_ASSERT(last - first >= 0);
-    return __is_heap_internal(first, __less_selector(SOETL_GET_VALUE_TYPE(first, RandomAccessIterator)), last - first);
+    THOR_DEBUG_ASSERT(last - first >= 0);
+    return __is_heap_internal(first, __less_selector(THOR_GET_VALUE_TYPE(first, RandomAccessIterator)), last - first);
 }
 
 template <class RandomAccessIterator>
@@ -167,9 +167,9 @@ void sort_heap(RandomAccessIterator first, RandomAccessIterator last)
 // Compare versions
 
 template <class RandomAccessIterator, class Compare, class T>
-void __push_heap_internal(RandomAccessIterator first, soetl_diff_type holeindex, soetl_diff_type topindex, T val, Compare comp)
+void __push_heap_internal(RandomAccessIterator first, thor_diff_type holeindex, thor_diff_type topindex, T val, Compare comp)
 {
-    soetl_diff_type parent = (holeindex - 1) / 2;
+    thor_diff_type parent = (holeindex - 1) / 2;
     while (holeindex > topindex && comp(*(first + parent), val))
     {
         *(first + holeindex) = *(first + parent);
@@ -186,10 +186,10 @@ void __push_heap_type(RandomAccessIterator first, RandomAccessIterator last, Com
 }
 
 template <class RandomAccessIterator, class Compare, class T>
-void __adjust_heap_internal(RandomAccessIterator first, soetl_diff_type holeindex, soetl_diff_type length, T val, Compare comp)
+void __adjust_heap_internal(RandomAccessIterator first, thor_diff_type holeindex, thor_diff_type length, T val, Compare comp)
 {
-    soetl_diff_type topindex = holeindex;
-    soetl_diff_type secondchild = 2 * holeindex + 2;
+    thor_diff_type topindex = holeindex;
+    thor_diff_type secondchild = 2 * holeindex + 2;
     while (secondchild < length)
     {
         if (comp(*(first + secondchild), *(first + (secondchild - 1))))
@@ -217,8 +217,8 @@ void __make_heap_internal(RandomAccessIterator first, RandomAccessIterator last,
         return;
     }
 
-    soetl_diff_type length = last - first;
-    soetl_diff_type parent = (length - 2)/2;
+    thor_diff_type length = last - first;
+    thor_diff_type parent = (length - 2)/2;
 
     for (;;)
     {
@@ -246,25 +246,25 @@ void __pop_heap_type(RandomAccessIterator first, RandomAccessIterator last, Comp
 template <class RandomAccessIterator, class Compare>
 void make_heap(RandomAccessIterator first, RandomAccessIterator last, Compare comp)
 {
-    __make_heap_internal(first, last, comp, SOETL_GET_VALUE_TYPE(first, RandomAccessIterator));
+    __make_heap_internal(first, last, comp, THOR_GET_VALUE_TYPE(first, RandomAccessIterator));
 }
 
 template <class RandomAccessIterator, class Compare>
 void push_heap(RandomAccessIterator first, RandomAccessIterator last, Compare comp) 
 {
-    __push_heap_type(first, last, comp, SOETL_GET_VALUE_TYPE(first, RandomAccessIterator));
+    __push_heap_type(first, last, comp, THOR_GET_VALUE_TYPE(first, RandomAccessIterator));
 }
 
 template <class RandomAccessIterator, class Compare>
 void pop_heap(RandomAccessIterator first, RandomAccessIterator last, Compare comp)
 {
-    __pop_heap_type(first, last, comp, SOETL_GET_VALUE_TYPE(first, RandomAccessIterator));
+    __pop_heap_type(first, last, comp, THOR_GET_VALUE_TYPE(first, RandomAccessIterator));
 }
 
 template <class RandomAccessIterator, class Compare>
 bool is_heap(RandomAccessIterator first, RandomAccessIterator last, Compare comp)
 {
-    SOETL_DEBUG_ASSERT(last - first >= 0);
+    THOR_DEBUG_ASSERT(last - first >= 0);
     return __is_heap_internal(first, comp, last - first);
 }
 
@@ -277,7 +277,7 @@ void sort_heap(RandomAccessIterator first, RandomAccessIterator last, Compare co
     }
 }
 
-} // namespace soetl
+} // namespace thor
 
 #endif
 

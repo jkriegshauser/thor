@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * win/atomic_integer_win.inl
@@ -24,7 +24,7 @@ long _InterlockedExchangeAdd(long volatile *, long);
 #pragma intrinsic(_InterlockedExchange)
 #pragma intrinsic(_InterlockedExchangeAdd)
 
-namespace soetl
+namespace thor
 {
 
 namespace
@@ -34,7 +34,7 @@ template<typename T> struct convert_long
 {
     static volatile long* as_longp(volatile T& t)
     {
-        SOETL_COMPILETIME_ASSERT(sizeof(long) == sizeof(T), InvalidSizeAssumption);
+        THOR_COMPILETIME_ASSERT(sizeof(long) == sizeof(T), InvalidSizeAssumption);
         return (volatile long*)(&t);
     }
 
@@ -55,21 +55,21 @@ template<typename T> atomic_integer<T>::atomic_integer()
 : integer_(0)
 {
     // TODO: validate T is an integer POD type
-    SOETL_DEBUG_ASSERT(((soetl_size_type)(&integer_) & (sizeof(T) - 1)) == 0); // Ensure we're properly aligned
+    THOR_DEBUG_ASSERT(((thor_size_type)(&integer_) & (sizeof(T) - 1)) == 0); // Ensure we're properly aligned
 }
 
 template<typename T> atomic_integer<T>::atomic_integer(const T t)
 : integer_(t)
 {
-    SOETL_COMPILETIME_ASSERT(sizeof(long) == sizeof(T), InvalidSizeAssumption);
-    SOETL_DEBUG_ASSERT(((soetl_size_type)(&integer_) & (sizeof(T) - 1)) == 0); // Ensure we're properly aligned
+    THOR_COMPILETIME_ASSERT(sizeof(long) == sizeof(T), InvalidSizeAssumption);
+    THOR_DEBUG_ASSERT(((thor_size_type)(&integer_) & (sizeof(T) - 1)) == 0); // Ensure we're properly aligned
 }
 
 template<typename T> atomic_integer<T>::atomic_integer(const atomic_integer& rhs)
 : integer_(rhs.integer_)
 {
-    SOETL_COMPILETIME_ASSERT(sizeof(long) == sizeof(T), InvalidSizeAssumption);
-    SOETL_DEBUG_ASSERT(((soetl_size_type)(&integer_) & (sizeof(T) - 1)) == 0); // Ensure we're properly aligned
+    THOR_COMPILETIME_ASSERT(sizeof(long) == sizeof(T), InvalidSizeAssumption);
+    THOR_DEBUG_ASSERT(((thor_size_type)(&integer_) & (sizeof(T) - 1)) == 0); // Ensure we're properly aligned
 }
 
 // Destructor

@@ -1,32 +1,32 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * hashtable.h
  *
- * ** SOETL INTERNAL FILE - NOT FOR APPLICATION USE **
+ * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
  *
  * This file defines a dynamic hashtable to be used as a base for hashtable-type containers (hash_map, hash_set, hash_multimap, hash_multiset)
  *
  * NOTE: Do not use hashtable directly.  Instead use one of the following implementations: hash_map, hash_multimap, hash_set, hash_multiset
  */
 
-#ifndef SOETL_HASHTABLE_H
-#define SOETL_HASHTABLE_H
+#ifndef THOR_HASHTABLE_H
+#define THOR_HASHTABLE_H
 #pragma once
 
-#ifndef SOETL_VECTOR_H
+#ifndef THOR_VECTOR_H
 #include "vector.h"
 #endif
 
-#ifndef SOETL_ITERATOR_H
+#ifndef THOR_ITERATOR_H
 #include "iterator.h"
 #endif
 
-#ifndef SOETL_PAIR_H
+#ifndef THOR_PAIR_H
 #include "pair.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 template<typename Key, typename Value, typename HashFunc, typename KeyFromValue> class hashtable
@@ -41,8 +41,8 @@ public:
     typedef const value_type* const_pointer;
     typedef value_type& reference;
     typedef const value_type& const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
     struct iterator_base : public iterator_type<bidirectional_iterator_tag, value_type>
     {
@@ -52,18 +52,18 @@ public:
             mode_list,
             mode_hash,
         } m_mode;
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
         const hashtable* m_owner;
         iterator_base(hash_node* n, iter_mode m, const hashtable* o) : m_node(n), m_mode(m), m_owner(o) {}
 #else
         iterator_base(hash_node* n, iter_mode m, const hashtable*) : m_node(n), m_mode(m) {}
 #endif
 
-        void verify_not_end() { SOETL_DEBUG_ASSERT(m_owner->terminator() != m_node); }
+        void verify_not_end() { THOR_DEBUG_ASSERT(m_owner->terminator() != m_node); }
 
         void decr()
         {
-            SOETL_DEBUG_ASSERT(m_owner->terminator() != (m_mode == mode_hash ? m_node->hashprev : m_node->listprev)); // Verify that we're not the front node
+            THOR_DEBUG_ASSERT(m_owner->terminator() != (m_mode == mode_hash ? m_node->hashprev : m_node->listprev)); // Verify that we're not the front node
             m_node = m_mode == mode_hash ? m_node->hashprev : m_node->listprev;
         }
         void incr()
@@ -72,8 +72,8 @@ public:
             m_node = m_mode == mode_hash ? m_node->hashnext : m_node->listnext;
         }
 
-        bool operator == ( const iterator_base& i ) const { SOETL_DEBUG_ASSERT(m_owner == i.m_owner); return m_node == i.m_node; }
-        bool operator != ( const iterator_base& i ) const { SOETL_DEBUG_ASSERT(m_owner == i.m_owner); return m_node != i.m_node; }
+        bool operator == ( const iterator_base& i ) const { THOR_DEBUG_ASSERT(m_owner == i.m_owner); return m_node == i.m_node; }
+        bool operator != ( const iterator_base& i ) const { THOR_DEBUG_ASSERT(m_owner == i.m_owner); return m_node != i.m_node; }
     };
 
     template<typename Traits> class fwd_iterator : public iterator_base
@@ -252,7 +252,7 @@ public:
             Rhead = Rtail = rhs.terminator();
             Lhead = Ltail = terminator();
         }
-        soetl::swap(m_root, rhs.m_root);
+        thor::swap(m_root, rhs.m_root);
     }
 
     void clear()
@@ -329,16 +329,16 @@ public:
 
     iterator iterator_from_value_type(const value_type& v)
     {
-        SOETL_DEBUG_ASSERT(&v != 0);
-        hash_node* node = (hash_node*)(((soetl_byte*)&v) - SOETL_OFFSET_OF(hash_node, value));
-        SOETL_DEBUG_ASSERT(&node->value == &v);
+        THOR_DEBUG_ASSERT(&v != 0);
+        hash_node* node = (hash_node*)(((thor_byte*)&v) - THOR_OFFSET_OF(hash_node, value));
+        THOR_DEBUG_ASSERT(&node->value == &v);
         iterator iter(node, iterator::mode_hash, this);
 #ifdef _DEBUG
         // Verify that the node is actually in the list
         const Key& key = KeyFromValue()(v);
         pair<iterator, iterator> range = equal_range(key);
         for ( ; range.first != range.second && range.first != iter; ++range.first ) {}
-        SOETL_DEBUG_ASSERT(range.first != range.second); // The node was not actually found in the tree.
+        THOR_DEBUG_ASSERT(range.first != range.second); // The node was not actually found in the tree.
 #endif
         return iter;
     }
@@ -386,7 +386,7 @@ public:
             ++erasecount;
         } while(node != terminator() && k == KeyFromValue()(node->value));
 
-        SOETL_DEBUG_ASSERT(count(k) == 0);
+        THOR_DEBUG_ASSERT(count(k) == 0);
         
         return erasecount;
     }
@@ -573,7 +573,7 @@ private:
         }
 
         // Insert new node before iter
-        SOETL_DEBUG_ASSERT(b != iter);
+        THOR_DEBUG_ASSERT(b != iter);
         ++m_root.m_size;
         iter = alloc_node(iter, listwhere, hashval);
         if (b == 0)
@@ -618,7 +618,7 @@ private:
         }
 
         // Insert new node before iter
-        SOETL_DEBUG_ASSERT(b != iter);
+        THOR_DEBUG_ASSERT(b != iter);
         ++m_root.m_size;
         iter = alloc_node(iter, listwhere, hashval);
         if (b == 0)
@@ -631,7 +631,7 @@ private:
     void internal_resize(size_type n)
     {
         size_type bc = bucket_count();
-        SOETL_DEBUG_ASSERT(n > bc);
+        THOR_DEBUG_ASSERT(n > bc);
         if (0 == bc)
         {
             // Initial size
@@ -644,7 +644,7 @@ private:
         }
         if (bc != bucket_count())
         {
-            SOETL_DEBUG_ASSERT((bc & (bc-1))==0); // assure power of two
+            THOR_DEBUG_ASSERT((bc & (bc-1))==0); // assure power of two
 
             // Build the larger bucket array
             memory::align_alloc<hash_node*>::free(m_root.m_buckets);
@@ -738,7 +738,7 @@ private:
     hash_node* terminator() const { return (hash_node*)&m_root.m_listhead; }
     void verify_iterator(const iterator_base& i) const
     {
-        SOETL_DEBUG_ASSERT(i.m_owner == this);
+        THOR_DEBUG_ASSERT(i.m_owner == this);
     }
 
     hasher& hash_funct()
@@ -795,7 +795,7 @@ private:
     empty_member_opt m_root;
 };
 
-} // namespace soetl
+} // namespace thor
 
 #endif
 

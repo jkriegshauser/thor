@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * iterator.h
@@ -6,15 +6,15 @@
  * This file defines functionality required by iterators
  */
 
-#ifndef SOETL_ITERATOR_H
-#define SOETL_ITERATOR_H
+#ifndef THOR_ITERATOR_H
+#define THOR_ITERATOR_H
 #pragma once
 
-#ifndef SOETL_BASETYPES_H
+#ifndef THOR_BASETYPES_H
 #include "basetypes.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 template <class T> struct nonconst_traits
@@ -39,8 +39,8 @@ struct true_type {};
 #ifdef __GNUC__
 // GCC 3.2.3 really doesn't like the crazy template discrimination that happens below
 
-#define SOETL_GET_CATEGORY(f,t) typename iterator_traits<t>::iterator_category()
-#define SOETL_GET_VALUE_TYPE(f,t) ((typename iterator_traits<t>::value_type*)0)
+#define THOR_GET_CATEGORY(f,t) typename iterator_traits<t>::iterator_category()
+#define THOR_GET_VALUE_TYPE(f,t) ((typename iterator_traits<t>::value_type*)0)
 
 template <class T> struct is_pod_type
 {
@@ -90,8 +90,8 @@ template <class T> struct is_pod_type
     typedef typename IsPtrType<T>::Type Type;
 };
 
-#define SOETL_GET_CATEGORY(f,t) get_category(f, IsPtrType<t>().Ret())
-#define SOETL_GET_VALUE_TYPE(f,t) get_value_type(f, IsPtrType<t>().Ret())
+#define THOR_GET_CATEGORY(f,t) get_category(f, IsPtrType<t>().Ret())
+#define THOR_GET_VALUE_TYPE(f,t) get_value_type(f, IsPtrType<t>().Ret())
 
 #endif
 
@@ -131,8 +131,8 @@ struct iterator_type
     typedef T               value_type;
     typedef Pointer         pointer;
     typedef Reference       reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 };
 
 template <class Iterator>
@@ -213,7 +213,7 @@ template <class InputIterator, class T> difference_type __distance(const InputIt
 // Discriminating distance() implementation: Will be constant time for random access iterators and pointers and linear time for all other iterators
 template <class InputIterator> difference_type distance(const InputIterator& first, const InputIterator& last)
 {
-    return __distance(first, last, SOETL_GET_CATEGORY(first,InputIterator));
+    return __distance(first, last, THOR_GET_CATEGORY(first,InputIterator));
 }
 
 template <class RandomAccessIterator, class Distance> void __advance(RandomAccessIterator& iter, Distance n, const random_access_iterator_tag&)
@@ -241,7 +241,7 @@ template <class InputIterator, class Distance, class T> void __advance(InputIter
 
 template <class InputIterator, class Distance> void advance(InputIterator& iter, Distance n)
 {
-    __advance(iter, n, SOETL_GET_CATEGORY(iter,InputIterator));
+    __advance(iter, n, THOR_GET_CATEGORY(iter,InputIterator));
 }
 
 template <class InputIterator, class T> InputIterator __find(InputIterator first, InputIterator last, const T& val, const random_access_iterator_tag&)
@@ -290,7 +290,7 @@ template <class InputIterator, class T> InputIterator __find(InputIterator first
 
 template <class InputIterator, class T> InputIterator find(InputIterator first, InputIterator last, const T& val)
 {
-    return __find(first, last, val, SOETL_GET_CATEGORY(first,InputIterator));
+    return __find(first, last, val, THOR_GET_CATEGORY(first,InputIterator));
 }
 
 template <class InputIterator, class Predicate> InputIterator __find_if(InputIterator first, InputIterator last, Predicate pred, const random_access_iterator_tag&)
@@ -339,12 +339,12 @@ template <class InputIterator, class Predicate> InputIterator __find_if(InputIte
 
 template <class InputIterator, class Predicate> InputIterator find_if(InputIterator first, InputIterator last, Predicate pred)
 {
-    return __find_if(first, last, pred, SOETL_GET_CATEGORY(first, InputIterator));
+    return __find_if(first, last, pred, THOR_GET_CATEGORY(first, InputIterator));
 }
 
-}; // namespace soetl
+}; // namespace thor
 
-#ifndef SOETL_TYPETRAITS_H
+#ifndef THOR_TYPETRAITS_H
 #include "typetraits.h"
 #endif
 

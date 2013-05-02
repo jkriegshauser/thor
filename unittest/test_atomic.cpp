@@ -4,7 +4,7 @@
 
 TEST(atomic, test_initial)
 {
-    typedef soetl::atomic_integer<int> atomic_int;
+    typedef thor::atomic_integer<int> atomic_int;
     atomic_int i;
     EXPECT_TRUE(i == 0);
     EXPECT_TRUE(0 == i);

@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * deque.h
@@ -41,15 +41,15 @@
  * - O(1) size() function (spec says that size() may be O(n))
  */
 
-#ifndef SOETL_DEQUE_H
-#define SOETL_DEQUE_H
+#ifndef THOR_DEQUE_H
+#define THOR_DEQUE_H
 #pragma once
 
-#ifndef SOETL_VECTOR_H
+#ifndef THOR_VECTOR_H
 #include "vector.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 template <class T>
@@ -63,8 +63,8 @@ public:
     typedef T& reference;
     typedef const T* const_pointer;
     typedef const T& const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
     // extension: the number of elements allocated at once
     enum { block_count = 256 };
@@ -74,7 +74,7 @@ public:
     {
         deque_node* m_node;
         T*          m_value;
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
         const deque*      m_owner;
         iterator_base(deque_node* n, T* v, const deque* o) : m_node(n), m_value(v), m_owner(o) {}
         void verify_iterator() const     { m_owner->verify_iterator(*this); }
@@ -82,16 +82,16 @@ public:
         iterator_base(deque_node* n, T* v, const deque*) : m_node(n), m_value(v) {}
         void verify_iterator() const     {}
 #endif
-        void verify_not_end() const { SOETL_DEBUG_ASSERT(m_node && m_value); }
+        void verify_not_end() const { THOR_DEBUG_ASSERT(m_node && m_value); }
         
         void decr(size_type i)
         {
-            SOETL_DEBUG_ASSERT(m_node != 0);
-            SOETL_DEBUG_ASSERT(m_value == 0 || m_node->is_valid(m_value));
+            THOR_DEBUG_ASSERT(m_node != 0);
+            THOR_DEBUG_ASSERT(m_value == 0 || m_node->is_valid(m_value));
             if (m_node->size() == 0 && i != 0)
             {
                 m_node = m_node->prev;
-                SOETL_DEBUG_ASSERT(m_node->size() != 0); // Will happen if the deque is empty
+                THOR_DEBUG_ASSERT(m_node->size() != 0); // Will happen if the deque is empty
                 m_value = m_node->end();
             }
 
@@ -111,7 +111,7 @@ public:
                     {
                         // Hit the end() node; should be done now.
                         m_value = 0;
-                        SOETL_DEBUG_ASSERT(i == 0);
+                        THOR_DEBUG_ASSERT(i == 0);
                     }
                 }
             }
@@ -119,8 +119,8 @@ public:
 
         void decr()
         {
-            SOETL_DEBUG_ASSERT(m_node != 0);
-            SOETL_DEBUG_ASSERT(m_value == 0 || m_node->is_valid(m_value));
+            THOR_DEBUG_ASSERT(m_node != 0);
+            THOR_DEBUG_ASSERT(m_value == 0 || m_node->is_valid(m_value));
             if (m_value == 0 || --m_value < m_node->start())
             {
                 m_node = m_node->prev;
@@ -137,12 +137,12 @@ public:
         
         void incr(size_type i)
         {
-            SOETL_DEBUG_ASSERT(m_node != 0);
-            SOETL_DEBUG_ASSERT(m_value == 0 || m_node->is_valid(m_value));
+            THOR_DEBUG_ASSERT(m_node != 0);
+            THOR_DEBUG_ASSERT(m_value == 0 || m_node->is_valid(m_value));
             if (m_node->size() == 0)
             {
                 m_node = m_node->next;
-                SOETL_DEBUG_ASSERT(m_node->size() != 0); // Will happen if the deque is empty
+                THOR_DEBUG_ASSERT(m_node->size() != 0); // Will happen if the deque is empty
                 m_value = m_node->start();
             }
             while (i != 0)
@@ -161,7 +161,7 @@ public:
                     {
                         // Hit the end() node; should be done now.
                         m_value = 0;
-                        SOETL_DEBUG_ASSERT(i == 0);
+                        THOR_DEBUG_ASSERT(i == 0);
                     }
                 }
             }
@@ -169,8 +169,8 @@ public:
         
         void incr()
         {
-            SOETL_DEBUG_ASSERT(m_node != 0);
-            SOETL_DEBUG_ASSERT(m_value == 0 || m_node->is_valid(m_value));
+            THOR_DEBUG_ASSERT(m_node != 0);
+            THOR_DEBUG_ASSERT(m_value == 0 || m_node->is_valid(m_value));
             if (m_value == 0 || ++m_value == m_node->end())
             {
                 m_node = m_node->next;
@@ -200,7 +200,7 @@ public:
     private:
         static difference_type internal_diff(const iterator_base& high, const iterator_base& low)
         {
-            SOETL_DEBUG_ASSERT(high.m_node != low.m_node);
+            THOR_DEBUG_ASSERT(high.m_node != low.m_node);
 
             difference_type val = high.m_node->size() == 0 ? 0 : high.m_value - high.m_node->start();
             val += (low.m_node->size() == 0 ? 0 : low.m_node->end() - low.m_value);
@@ -208,7 +208,7 @@ public:
             deque_node* node = high.m_node->prev;
             while (node != low.m_node)
             {
-                SOETL_DEBUG_ASSERT(node->size() != 0); // Terminator should never be encountered.
+                THOR_DEBUG_ASSERT(node->size() != 0); // Terminator should never be encountered.
                 if (node->size() == 0)
                 {
                     return val;
@@ -224,8 +224,8 @@ public:
     public:
         difference_type diff(const iterator_base& rhs) const
         {
-            SOETL_DEBUG_ASSERT(m_owner == rhs.m_owner);
-            SOETL_DEBUG_ASSERT(m_node != 0 && rhs.m_node != 0);
+            THOR_DEBUG_ASSERT(m_owner == rhs.m_owner);
+            THOR_DEBUG_ASSERT(m_node != 0 && rhs.m_node != 0);
             
             if (m_node == rhs.m_node)
             {
@@ -270,9 +270,9 @@ public:
 
         bool operator == ( const iterator_base& i ) const
         {
-            SOETL_DEBUG_ASSERT(m_owner == i.m_owner);
-            SOETL_DEBUG_ASSERT(m_value == 0 || m_node->size() != 0);
-            SOETL_DEBUG_ASSERT(i.m_value == 0 || i.m_node->size() != 0);
+            THOR_DEBUG_ASSERT(m_owner == i.m_owner);
+            THOR_DEBUG_ASSERT(m_value == 0 || m_node->size() != 0);
+            THOR_DEBUG_ASSERT(i.m_value == 0 || i.m_node->size() != 0);
             return m_value == i.m_value && m_node == i.m_node;
         }
 
@@ -415,7 +415,7 @@ public:
         {
             const deque_node* rhsnode = D.m_nodes[i];
             deque_node* lhsnode = insert_node(terminator(), rhsnode->startindex, rhsnode->endindex);
-            SOETL_DEBUG_ASSERT(rhsnode->size() == lhsnode->size());
+            THOR_DEBUG_ASSERT(rhsnode->size() == lhsnode->size());
             typetraits<T>::range_construct(lhsnode->start(), lhsnode->end(), rhsnode->start());
 
             m_nodes.push_back(lhsnode);
@@ -451,25 +451,25 @@ public:
 
     T& front()
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         return *element(0);
     }
     
     const T& front() const
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         return *element(0);
     }
     
     T& back()
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         return *element(m_size - 1);
     }
     
     const T& back() const
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         return *element(m_size - 1);
     }
 
@@ -551,8 +551,8 @@ public:
         rhsn = rhsp = terminator();
 
         m_nodes.swap(D.m_nodes);
-        soetl::swap(m_head, D.m_head);
-        soetl::swap(m_size, D.m_size);
+        thor::swap(m_head, D.m_head);
+        thor::swap(m_size, D.m_size);
     }
 
     // element insertion
@@ -715,7 +715,7 @@ public:
         // Loop and construct
         while (first != last)
         {
-            SOETL_DEBUG_ASSERT(pos.m_node != terminator());
+            THOR_DEBUG_ASSERT(pos.m_node != terminator());
             typetraits<T>::construct(pos.m_value, *first);
             ++first, ++pos.m_value;
 
@@ -732,12 +732,12 @@ public:
     // element removal
     void pop_front()
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         if (!empty())
         {
             deque_node* node = m_head.next;
-            SOETL_DEBUG_ASSERT(node == m_nodes.front());
-            SOETL_DEBUG_ASSERT(node != terminator());
+            THOR_DEBUG_ASSERT(node == m_nodes.front());
+            THOR_DEBUG_ASSERT(node != terminator());
             node->destroy_start();
             if (node->size() == 0)
             {
@@ -763,12 +763,12 @@ public:
 
     void pop_back()
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         if (!empty())
         {
             deque_node* node = m_head.prev;
-            SOETL_DEBUG_ASSERT(node == m_nodes.back());
-            SOETL_DEBUG_ASSERT(node != terminator());
+            THOR_DEBUG_ASSERT(node == m_nodes.back());
+            THOR_DEBUG_ASSERT(node != terminator());
             node->destroy_end();
             if (node->size() == 0)
             {
@@ -797,7 +797,7 @@ public:
         for (size_type i = 0; i != m_nodes.size(); ++i)
         {
             deque_node* node = m_nodes[i];
-            SOETL_DEBUG_ASSERT(node->size() != 0);
+            THOR_DEBUG_ASSERT(node->size() != 0);
             destroy_node(node);
         }
         m_size = 0;
@@ -817,7 +817,7 @@ public:
             {
                 delete *p;
             }
-            SOETL_DEBUG_ASSERT(node->size() != 0);
+            THOR_DEBUG_ASSERT(node->size() != 0);
             destroy_node(node);
         }
         m_size = 0;
@@ -828,7 +828,7 @@ public:
 
     iterator erase(iterator pos)
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         verify_iterator(pos);
         pos.verify_not_end();
 
@@ -857,12 +857,12 @@ public:
                 {
                     tonode = tonode->prev;
                     to = tonode->end() - 1;
-                    SOETL_DEBUG_ASSERT(tonode != terminator());
+                    THOR_DEBUG_ASSERT(tonode != terminator());
                 }
                 *to = *from;
                 --to, --from;
             }
-            SOETL_DEBUG_ASSERT(m_nodes.front() == tonode);
+            THOR_DEBUG_ASSERT(m_nodes.front() == tonode);
             tonode->destroy_start();
             if (tonode->size() == 0)
             {
@@ -894,12 +894,12 @@ public:
                 {
                     tonode = tonode->next;
                     to = tonode->start();
-                    SOETL_DEBUG_ASSERT(tonode != terminator());
+                    THOR_DEBUG_ASSERT(tonode != terminator());
                 }
                 *to = *from;
                 ++to, ++from;
             }
-            SOETL_DEBUG_ASSERT(m_nodes.back() == tonode);
+            THOR_DEBUG_ASSERT(m_nodes.back() == tonode);
             tonode->destroy_end();
             if (tonode->size() == 0)
             {
@@ -993,7 +993,7 @@ public:
                 {
                     tonode = tonode->prev;
                     to = tonode->end() - 1;
-                    SOETL_DEBUG_ASSERT(tonode != terminator());
+                    THOR_DEBUG_ASSERT(tonode != terminator());
                 }
                 *to = *from;
             }
@@ -1046,7 +1046,7 @@ public:
                 {
                     tonode = tonode->next;
                     to = tonode->start();
-                    SOETL_DEBUG_ASSERT(tonode != terminator());
+                    THOR_DEBUG_ASSERT(tonode != terminator());
                 }
                 *to = *from;
                 ++to, ++from;
@@ -1120,31 +1120,31 @@ public:
 private:
     void verify_iterator(const iterator_base& b) const
     {
-        SOETL_DEBUG_ASSERT(b.m_node != 0); // Must have a valid node
-        SOETL_DEBUG_ASSERT(b.m_owner == this);  // Owner must match
-        SOETL_DEBUG_ASSERT(b.m_node == terminator() || b.m_value != 0); // Null values are only allowed for the terminator
-        SOETL_DEBUG_ASSERT(b.m_node == terminator() || b.m_node->size() != 0); // Zero size are only allowed for the terminator
+        THOR_DEBUG_ASSERT(b.m_node != 0); // Must have a valid node
+        THOR_DEBUG_ASSERT(b.m_owner == this);  // Owner must match
+        THOR_DEBUG_ASSERT(b.m_node == terminator() || b.m_value != 0); // Null values are only allowed for the terminator
+        THOR_DEBUG_ASSERT(b.m_node == terminator() || b.m_node->size() != 0); // Zero size are only allowed for the terminator
         
         // Node must be found in our node array
-        SOETL_DEBUG_ASSERT(b.m_node == terminator() || find(m_nodes.begin(), m_nodes.end(), b.m_node) != m_nodes.end());
+        THOR_DEBUG_ASSERT(b.m_node == terminator() || find(m_nodes.begin(), m_nodes.end(), b.m_node) != m_nodes.end());
 
         // b.m_value must be a valid member of b.m_node
-        SOETL_DEBUG_ASSERT(b.m_node == terminator() || b.m_node->is_valid(b.m_value));
+        THOR_DEBUG_ASSERT(b.m_node == terminator() || b.m_node->is_valid(b.m_value));
     }
 
     // Debugging
     void validate() const
     {
 #if 0
-        SOETL_DEBUG_ASSERT(m_head.prev->next == terminator());
-        SOETL_DEBUG_ASSERT(m_head.next->prev == terminator());
+        THOR_DEBUG_ASSERT(m_head.prev->next == terminator());
+        THOR_DEBUG_ASSERT(m_head.next->prev == terminator());
 
         if (m_head.prev != terminator())
         {
             if (m_head.prev != m_head.next)
             {
-                SOETL_DEBUG_ASSERT(m_head.prev->startindex == 0);
-                SOETL_DEBUG_ASSERT(m_head.next->endindex == block_count);
+                THOR_DEBUG_ASSERT(m_head.prev->startindex == 0);
+                THOR_DEBUG_ASSERT(m_head.next->endindex == block_count);
             }
         }
 
@@ -1152,22 +1152,22 @@ private:
         deque_node* node = m_head.next;
         while (node != terminator())
         {
-            SOETL_DEBUG_ASSERT((node->startindex == 0 && node->endindex == block_count) || node == m_head.next || node == m_head.prev);
+            THOR_DEBUG_ASSERT((node->startindex == 0 && node->endindex == block_count) || node == m_head.next || node == m_head.prev);
             s += node->size();
             node = node->next;
         }
-        SOETL_DEBUG_ASSERT(s == m_size);
+        THOR_DEBUG_ASSERT(s == m_size);
 #endif
     }
 
     void erase_last(size_type count)
     {
-        SOETL_DEBUG_ASSERT(count <= size());
+        THOR_DEBUG_ASSERT(count <= size());
         size_type removecount = 0;
         while (count != 0)
         {
             deque_node* node = m_head.prev;
-            SOETL_DEBUG_ASSERT(node != terminator());
+            THOR_DEBUG_ASSERT(node != terminator());
             const size_type num = min(count, node->size());
             node->destroy_end(num);
             m_size -= num;
@@ -1188,7 +1188,7 @@ private:
     T* internal_push_front()
     {
         growfront(1);
-        SOETL_DEBUG_ASSERT(m_head.next != terminator() && m_head.next->size() != 0);
+        THOR_DEBUG_ASSERT(m_head.next != terminator() && m_head.next->size() != 0);
         validate();
         return m_head.next->start();
     }
@@ -1197,7 +1197,7 @@ private:
     {
         deque_node* node;
         growback(node, 1);
-        SOETL_DEBUG_ASSERT(m_head.prev != terminator() && m_head.prev->size() != 0);
+        THOR_DEBUG_ASSERT(m_head.prev != terminator() && m_head.prev->size() != 0);
         validate();
         return node->end() - 1;
     }
@@ -1207,7 +1207,7 @@ private:
         if (node == terminator())
         {
             // insert at back
-            SOETL_DEBUG_ASSERT(e == 0);
+            THOR_DEBUG_ASSERT(e == 0);
             e = internal_push_back();
             node = m_head.prev;
         }
@@ -1231,19 +1231,19 @@ private:
     T* grow(deque_node*& node, T* p, size_type n)
     {
         // Insert into the middle.
-        SOETL_DEBUG_ASSERT(n != 0);
+        THOR_DEBUG_ASSERT(n != 0);
 
         // Switch to using growback() if inserting at the end.
         if (node == terminator())
         {
-            SOETL_DEBUG_ASSERT(p == 0);
+            THOR_DEBUG_ASSERT(p == 0);
             return growback(node, n);
         }
 
         // At this point, we're guaranteed to have nodes and that we
         // are inserting before the terminator.
-        SOETL_DEBUG_ASSERT(!m_nodes.empty());
-        SOETL_DEBUG_ASSERT(node != terminator());
+        THOR_DEBUG_ASSERT(!m_nodes.empty());
+        THOR_DEBUG_ASSERT(node != terminator());
 
         // Must actually search the array of nodes for our node to find out
         // whether we're closer to the front or back. Note that this is an
@@ -1266,13 +1266,13 @@ private:
                 if (from == fromnode->end())
                 {
                     fromnode = fromnode->next;
-                    SOETL_DEBUG_ASSERT(fromnode != terminator());
+                    THOR_DEBUG_ASSERT(fromnode != terminator());
                     from = fromnode->start();
                 }
                 if (to == node->end())
                 {
                     node = node->next;
-                    SOETL_DEBUG_ASSERT(fromnode != terminator());
+                    THOR_DEBUG_ASSERT(fromnode != terminator());
                     to = node->start();
                 }
             }
@@ -1298,13 +1298,13 @@ private:
                 if (from < fromnode->start())
                 {
                     fromnode = fromnode->prev;
-                    SOETL_DEBUG_ASSERT(fromnode != terminator());
+                    THOR_DEBUG_ASSERT(fromnode != terminator());
                     from = fromnode->end() - 1;
                 }
                 if (to < tonode->start())
                 {
                     tonode = tonode->prev;
-                    SOETL_DEBUG_ASSERT(tonode != terminator());
+                    THOR_DEBUG_ASSERT(tonode != terminator());
                     to = tonode->end() - 1;
                 }
                 typetraits<T>::construct(to, *from);
@@ -1320,7 +1320,7 @@ private:
     // m_root.next or m_nodes.front() (or the return value). m_size is adjusted.
     deque_node* growfront(size_type n)
     {
-        SOETL_ASSERT(n != 0);
+        THOR_ASSERT(n != 0);
 
         m_size += n;
 
@@ -1339,14 +1339,14 @@ private:
         }
 
         size_type needed = (n + block_count - 1) / block_count;
-        SOETL_DEBUG_ASSERT(needed != 0);
+        THOR_DEBUG_ASSERT(needed != 0);
         m_nodes.insert(m_nodes.begin(), needed, (deque_node*)0);
 
         // (needed-1) full blocks
         while (needed-- > 1)
         {
             m_nodes[needed] = insert_node(m_head.next, 0, block_count);
-            SOETL_DEBUG_ASSERT(n > block_count);
+            THOR_DEBUG_ASSERT(n > block_count);
             n -= block_count;
         }
 
@@ -1359,7 +1359,7 @@ private:
     // The m_size member is adjusted.
     T* growback(deque_node*& outnode, size_type n)
     {
-        SOETL_DEBUG_ASSERT(n != 0);
+        THOR_DEBUG_ASSERT(n != 0);
 
         m_size += n;
         outnode = 0;
@@ -1381,14 +1381,14 @@ private:
         }
 
         size_type needed = (n + block_count - 1) / block_count;
-        SOETL_DEBUG_ASSERT(needed != 0);
+        THOR_DEBUG_ASSERT(needed != 0);
         m_nodes.reserve(m_nodes.size() + needed);
 
         // (needed-1) full blocks
         for (size_type i = 1; i < needed; ++i)
         {
             m_nodes.push_back(insert_node(terminator(), 0, block_count));
-            SOETL_DEBUG_ASSERT(n > block_count);
+            THOR_DEBUG_ASSERT(n > block_count);
             n -= block_count;
         }
 
@@ -1405,11 +1405,11 @@ private:
     T* element(size_type n) const
     {
         // The deque will assert if the calculated index is invalid
-        SOETL_ASSERT(n < m_size);
+        THOR_ASSERT(n < m_size);
         n += m_nodes.front()->startindex;
         deque_node* node = m_nodes[n / block_count];
         T* e = &node->values[n % block_count];
-        SOETL_DEBUG_ASSERT(node->is_valid(e));
+        THOR_DEBUG_ASSERT(node->is_valid(e));
         return e;
     }
 
@@ -1474,28 +1474,28 @@ private:
         // Destroy first element
         void destroy_start()
         {
-            SOETL_DEBUG_ASSERT((startindex + 1) <= endindex);
+            THOR_DEBUG_ASSERT((startindex + 1) <= endindex);
             typetraits<T>::destruct(&values[startindex++]);
         }
         // Destroy n elements at the start
         void destroy_start(size_type n)
         {
-            SOETL_DEBUG_ASSERT((startindex + n) <= endindex);
+            THOR_DEBUG_ASSERT((startindex + n) <= endindex);
             typetraits<T>::range_destruct(&values[startindex], &values[startindex + n]);
             startindex += n;
         }
         // Destroy last element
         void destroy_end()
         {
-            SOETL_DEBUG_ASSERT(endindex >= 1);
-            SOETL_DEBUG_ASSERT((endindex - 1) >= startindex);
+            THOR_DEBUG_ASSERT(endindex >= 1);
+            THOR_DEBUG_ASSERT((endindex - 1) >= startindex);
             typetraits<T>::destruct(&values[--endindex]);
         }
         // Destroy n elements at the end
         void destroy_end(size_type n)
         {
-            SOETL_DEBUG_ASSERT(endindex >= n);
-            SOETL_DEBUG_ASSERT((endindex - n) >= startindex);
+            THOR_DEBUG_ASSERT(endindex >= n);
+            THOR_DEBUG_ASSERT((endindex - n) >= startindex);
             typetraits<T>::range_destruct(&values[endindex - n], &values[endindex]);
             endindex -= n;
         }
@@ -1514,18 +1514,18 @@ template <class T> void swap(deque<T>& lhs, deque<T>& rhs)
     lhs.swap(rhs);
 }
 
-} // namespace soetl
+} // namespace thor
 
 // Global operators
-template <class T> bool operator == (const soetl::deque<T>& lhs, const soetl::deque<T>& rhs)
+template <class T> bool operator == (const thor::deque<T>& lhs, const thor::deque<T>& rhs)
 {
     if (lhs.size() != rhs.size())
     {
         return false;
     }
 
-    soetl::deque<T>::const_iterator liter(lhs.begin()), riter(rhs.begin());
-    soetl::deque<T>::const_iterator eiter(lhs.end());
+    thor::deque<T>::const_iterator liter(lhs.begin()), riter(rhs.begin());
+    thor::deque<T>::const_iterator eiter(lhs.end());
     while (liter != eiter)
     {
         if (!(*liter++ == *riter++))
@@ -1536,27 +1536,27 @@ template <class T> bool operator == (const soetl::deque<T>& lhs, const soetl::de
     return true;
 }
 
-template <class T> bool operator != (const soetl::deque<T>& lhs, const soetl::deque<T>& rhs)
+template <class T> bool operator != (const thor::deque<T>& lhs, const thor::deque<T>& rhs)
 {
     return !(lhs == rhs);
 }
 
-template <class T> bool operator < (const soetl::deque<T>& lhs, const soetl::deque<T>& rhs)
+template <class T> bool operator < (const thor::deque<T>& lhs, const thor::deque<T>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
 }
 
-template <class T> bool operator > (const soetl::deque<T>& lhs, const soetl::deque<T>& rhs)
+template <class T> bool operator > (const thor::deque<T>& lhs, const thor::deque<T>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), soetl::greater<T>());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), thor::greater<T>());
 }
 
-template <class T> bool operator >= (const soetl::deque<T>& lhs, const soetl::deque<T>& rhs)
+template <class T> bool operator >= (const thor::deque<T>& lhs, const thor::deque<T>& rhs)
 {
     return !(lhs < rhs);
 }
 
-template <class T> bool operator <= (const soetl::deque<T>& lhs, const soetl::deque<T>& rhs)
+template <class T> bool operator <= (const thor::deque<T>& lhs, const thor::deque<T>& rhs)
 {
     return !(lhs > rhs);
 }

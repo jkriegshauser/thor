@@ -5,7 +5,7 @@ template <class Key> bool test_hash_set()
 {
     bool b = true;
 
-    typedef soetl::hash_set<Key> set;
+    typedef thor::hash_set<Key> set;
 
     set m;
     EXPECT_TRUE(m.begin() == m.end());
@@ -13,7 +13,7 @@ template <class Key> bool test_hash_set()
     EXPECT_TRUE(m.empty());
 
     {
-        soetl::pair<set::iterator, bool> result = m.insert(set::value_type(Key(0)));
+        thor::pair<set::iterator, bool> result = m.insert(set::value_type(Key(0)));
         EXPECT_TRUE((*result.first) == Key(0));
         // (*result.first) = Key(1); // Should fail to compile
         EXPECT_TRUE(result.second == true);
@@ -40,7 +40,7 @@ template <class Key> bool test_hash_set()
         EXPECT_TRUE(m.count(Key(1)) == 0);
         EXPECT_TRUE(m.count(Key(0)) == 1);
 
-        soetl::pair<set::const_iterator, set::const_iterator> result = m.equal_range(Key(0));
+        thor::pair<set::const_iterator, set::const_iterator> result = m.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -62,7 +62,7 @@ template <class Key> bool test_hash_set()
 
         // (*iter) = Key(); // Should fail to compile
 
-        soetl::pair<set::const_iterator, set::const_iterator> result = k.equal_range(Key(0));
+        thor::pair<set::const_iterator, set::const_iterator> result = k.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -85,11 +85,11 @@ template <class Key> bool test_hash_set()
 
     for (int i = 0; i < 1000; i += 10)
     {
-        soetl::pair<set::iterator, set::iterator> e = m.equal_range(Key(i));
-        EXPECT_TRUE(soetl::distance(e.first, e.second) == 1);
+        thor::pair<set::iterator, set::iterator> e = m.equal_range(Key(i));
+        EXPECT_TRUE(thor::distance(e.first, e.second) == 1);
     }
 
-    soetl::size_type size = 0;
+    thor::size_type size = 0;
     for (set::iterator iter(m.begin()); iter != m.end(); ++iter)
     {
         ++size;
@@ -141,7 +141,7 @@ template <class Key> bool test_hash_multiset()
 {
     bool b = true;
 
-    typedef soetl::hash_multiset<Key> set;
+    typedef thor::hash_multiset<Key> set;
 
     set m;
     EXPECT_TRUE(m.begin() == m.end());
@@ -174,7 +174,7 @@ template <class Key> bool test_hash_multiset()
         EXPECT_TRUE(m.count(Key(1)) == 0);
         EXPECT_TRUE(m.count(Key(0)) == 2);
 
-        soetl::pair<set::const_iterator, set::const_iterator> result = m.equal_range(Key(0));
+        thor::pair<set::const_iterator, set::const_iterator> result = m.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -196,7 +196,7 @@ template <class Key> bool test_hash_multiset()
 
         // (*iter) = Key(); // Should fail to compile
 
-        soetl::pair<set::const_iterator, set::const_iterator> result = k.equal_range(Key(0));
+        thor::pair<set::const_iterator, set::const_iterator> result = k.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -220,11 +220,11 @@ template <class Key> bool test_hash_multiset()
 
     for (int i = 0; i < 1000; i += 10)
     {
-        soetl::pair<set::iterator, set::iterator> e = m.equal_range(Key(i));
-        EXPECT_TRUE(soetl::distance(e.first, e.second) == 2);
+        thor::pair<set::iterator, set::iterator> e = m.equal_range(Key(i));
+        EXPECT_TRUE(thor::distance(e.first, e.second) == 2);
     }
 
-    soetl::size_type size = 0;
+    thor::size_type size = 0;
     for (set::iterator iter(m.begin()); iter != m.end(); ++iter)
     {
         ++size;
@@ -281,8 +281,8 @@ TEST(test_hashset, test_hashset)
 
     // Test hash early-out
     {
-        SOETL_COMPILETIME_ASSERT(sizeof(long long) == 8, InvalidSize);
-        typedef soetl::hash_multiset<long long> set;
+        THOR_COMPILETIME_ASSERT(sizeof(long long) == 8, InvalidSize);
+        typedef thor::hash_multiset<long long> set;
         set m;
         set::iterator i;
 

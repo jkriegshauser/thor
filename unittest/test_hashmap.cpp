@@ -6,7 +6,7 @@ template <class Key, class Value> bool test_hash_map()
 {
     bool b = true;
 
-    typedef soetl::hash_map<Key, Value> map;
+    typedef thor::hash_map<Key, Value> map;
 
     map m;
     EXPECT_TRUE(m.begin() == m.end());
@@ -14,7 +14,7 @@ template <class Key, class Value> bool test_hash_map()
     EXPECT_TRUE(m.empty());
 
     {
-        soetl::pair<map::iterator, bool> result = m.insert(map::value_type(Key(0), Value()));
+        thor::pair<map::iterator, bool> result = m.insert(map::value_type(Key(0), Value()));
         EXPECT_TRUE((*result.first).first == Key(0));
         EXPECT_TRUE((*result.first).second == Value());
         // (*result.first).first = Key(1); // Should fail to compile
@@ -45,7 +45,7 @@ template <class Key, class Value> bool test_hash_map()
         EXPECT_TRUE(m.count(Key(1)) == 0);
         EXPECT_TRUE(m.count(Key(0)) == 1);
 
-        soetl::pair<map::const_iterator, map::const_iterator> result = m.equal_range(Key(0));
+        thor::pair<map::const_iterator, map::const_iterator> result = m.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -67,7 +67,7 @@ template <class Key, class Value> bool test_hash_map()
 
         // (*iter).second = Value(); // Should fail to compile
 
-        soetl::pair<map::const_iterator, map::const_iterator> result = k.equal_range(Key(0));
+        thor::pair<map::const_iterator, map::const_iterator> result = k.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -90,11 +90,11 @@ template <class Key, class Value> bool test_hash_map()
 
     for (int i = 0; i < 1000; ++i)
     {
-        soetl::pair<map::iterator, map::iterator> e = m.equal_range(Key(i));
-        EXPECT_TRUE(soetl::distance(e.first, e.second) == (soetl_diff_type)m.count(Key(i)));
+        thor::pair<map::iterator, map::iterator> e = m.equal_range(Key(i));
+        EXPECT_TRUE(thor::distance(e.first, e.second) == (thor_diff_type)m.count(Key(i)));
     }
 
-    soetl::size_type size = 0;
+    thor::size_type size = 0;
     for (map::iterator iter(m.begin()); iter != m.end(); ++iter)
     {
         ++size;
@@ -146,7 +146,7 @@ template <class Key, class Value> bool test_hash_multimap()
 {
     bool b = true;
 
-    typedef soetl::hash_multimap<Key, Value> map;
+    typedef thor::hash_multimap<Key, Value> map;
 
     map m;
     EXPECT_TRUE(m.begin() == m.end());
@@ -183,7 +183,7 @@ template <class Key, class Value> bool test_hash_multimap()
         EXPECT_TRUE(m.count(Key(1)) == 0);
         EXPECT_TRUE(m.count(Key(0)) == 2);
 
-        soetl::pair<map::const_iterator, map::const_iterator> result = m.equal_range(Key(0));
+        thor::pair<map::const_iterator, map::const_iterator> result = m.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -205,7 +205,7 @@ template <class Key, class Value> bool test_hash_multimap()
 
         // (*iter).second = Value(); // Should fail to compile
 
-        soetl::pair<map::const_iterator, map::const_iterator> result = k.equal_range(Key(0));
+        thor::pair<map::const_iterator, map::const_iterator> result = k.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -229,11 +229,11 @@ template <class Key, class Value> bool test_hash_multimap()
 
     for (int i = 0; i < 1000; ++i)
     {
-        soetl::pair<map::iterator, map::iterator> e = m.equal_range(Key(i));
-        EXPECT_TRUE(distance(e.first, e.second) == (soetl_diff_type)m.count(Key(i)));
+        thor::pair<map::iterator, map::iterator> e = m.equal_range(Key(i));
+        EXPECT_TRUE(distance(e.first, e.second) == (thor_diff_type)m.count(Key(i)));
     }
 
-    soetl::size_type size = 0;
+    thor::size_type size = 0;
     Key last = Key();
     for (map::iterator iter(m.begin()); iter != m.end(); ++iter)
     {
@@ -281,17 +281,17 @@ template <class Key, class Value> bool test_hash_multimap()
     return b;
 }
 
-template <class T> soetl::size_type get_hash(const T& t)
+template <class T> thor::size_type get_hash(const T& t)
 {
-    return soetl::hash<T>() (t);
+    return thor::hash<T>() (t);
 }
 
 struct UniqueNumHasher
 {
-    soetl::size_type operator () (const unsigned& p) const { return p; }
+    thor::size_type operator () (const unsigned& p) const { return p; }
 };
 
-typedef soetl::hash_map<unsigned, unsigned char, UniqueNumHasher> PlayerGroupMap;
+typedef thor::hash_map<unsigned, unsigned char, UniqueNumHasher> PlayerGroupMap;
 
 struct Match
 {
@@ -316,7 +316,7 @@ TEST(test_hashmap, test_hashmap)
 #if 0
     for (int i = 0; i < 100; ++i)
     {
-        soetl::vector<Match> matchvec;
+        thor::vector<Match> matchvec;
         int matchcount = (rand() % 10) + 20; // between 20 - 30
         for (int j = 0; j < matchcount; ++j)
         {
@@ -329,7 +329,7 @@ TEST(test_hashmap, test_hashmap)
             matchvec.push_back(m);
         }
 
-        soetl::sort(matchvec.begin(), matchvec.end(), Match::PlayerCountSort());
+        thor::sort(matchvec.begin(), matchvec.end(), Match::PlayerCountSort());
     }
 #endif
 
@@ -337,9 +337,9 @@ TEST(test_hashmap, test_hashmap)
     int* p = new int(30);
     const int* p2 = new int(40);
     const int* const p3 = new int(50);
-    EXPECT_TRUE(get_hash(p) != ((soetl_size_type)p));
-    EXPECT_TRUE(get_hash(p2) != ((soetl_size_type)p2));
-    EXPECT_TRUE(get_hash(p3) != ((soetl_size_type)p3));
+    EXPECT_TRUE(get_hash(p) != ((thor_size_type)p));
+    EXPECT_TRUE(get_hash(p2) != ((thor_size_type)p2));
+    EXPECT_TRUE(get_hash(p3) != ((thor_size_type)p3));
     delete p;
     delete p2;
     delete p3;
@@ -357,7 +357,7 @@ TEST(test_hashmap, test_hashmap)
 
     // Test insert extensions
     {
-        typedef soetl::hash_map<int, nocopy> map;
+        typedef thor::hash_map<int, nocopy> map;
         map m;
         map::iterator i;
 
@@ -394,7 +394,7 @@ TEST(test_hashmap, test_hashmap)
 
     // Test insert extensions
     {
-        typedef soetl::hash_multimap<int, nocopy> map;
+        typedef thor::hash_multimap<int, nocopy> map;
         map m;
         map::iterator i;
 
@@ -426,8 +426,8 @@ TEST(test_hashmap, test_hashmap)
 
     // Test hash early-out
     {
-        SOETL_COMPILETIME_ASSERT(sizeof(long long) == 8, InvalidSize);
-        typedef soetl::hash_map<long long, nocopy> map;
+        THOR_COMPILETIME_ASSERT(sizeof(long long) == 8, InvalidSize);
+        typedef thor::hash_map<long long, nocopy> map;
         map m;
         map::iterator i;
 

@@ -1,23 +1,23 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * typetraits.h
  *
- * ** SOETL INTERNAL FILE - NOT FOR APPLICATION USE **
+ * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
  *
- * This file defines type traits needed by all soetl containers.  It should only need to be
- * included by soetl files, never by application code.
+ * This file defines type traits needed by all THOR containers.  It should only need to be
+ * included by THOR files, never by application code.
  */
 
-#ifndef SOETL_TYPETRAITS_H
-#define SOETL_TYPETRAITS_H
+#ifndef THOR_TYPETRAITS_H
+#define THOR_TYPETRAITS_H
 #pragma once
 
-#ifndef SOETL_BASETYPES_H
+#ifndef THOR_BASETYPES_H
 #include "basetypes.h"
 #endif
 
-#ifndef SOETL_ITERATOR_H
+#ifndef THOR_ITERATOR_H
 #include "iterator.h"
 #endif
 
@@ -28,7 +28,7 @@
 #pragma warning(push)
 #pragma warning(disable:4100) // unreferenced formal parameter
 
-namespace soetl
+namespace thor
 {
 
 // typetraits notes
@@ -111,9 +111,9 @@ DEFINE_POD_TYPETRAITS(wchar_t);
 
 #undef DEFINE_POD_TYPETRAITS
 
-} // namespace soetl
+} // namespace thor
 
 #pragma warning( pop )
 
-#endif /*SOETL_TYPETRAITS_H*/
+#endif /*THOR_TYPETRAITS_H*/
 

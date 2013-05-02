@@ -1,22 +1,22 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * hash_funcs.h
  *
- * ** SOETL INTERNAL FILE - NOT FOR APPLICATION USE **
+ * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
  *
  * This file defines STL-compatible hash functors
  */
 
-#ifndef SOETL_HASH_FUNCS_H
-#define SOETL_HASH_FUNCS_H
+#ifndef THOR_HASH_FUNCS_H
+#define THOR_HASH_FUNCS_H
 #pragma once
 
-#ifndef SOETL_BASETYPES_H
+#ifndef THOR_BASETYPES_H
 #include "basetypes.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 // Hash functions
@@ -32,15 +32,15 @@ template <class T> struct hash<T*>
     size_type operator () (const T* p) const
     {
         size_type s = (size_type)(void*)p;
-        if (SOETL_SUPPRESS_WARNING(sizeof(p) == 4))
+        if (THOR_SUPPRESS_WARNING(sizeof(p) == 4))
         {
             return (s >> 2);
         }
-        else if (SOETL_SUPPRESS_WARNING(sizeof(p) == 8))
+        else if (THOR_SUPPRESS_WARNING(sizeof(p) == 8))
         {
             return (s >> 3);
         }
-        SOETL_ASSERT(0); // Unknown pointer size
+        THOR_ASSERT(0); // Unknown pointer size
         return s;
     }
 };
@@ -51,15 +51,15 @@ template <class T> struct hash<const T*>
     size_type operator () (const T* p) const
     {
         size_type s = (size_t)(void*)p;
-        if (SOETL_SUPPRESS_WARNING(sizeof(p) == 4))
+        if (THOR_SUPPRESS_WARNING(sizeof(p) == 4))
         {
             return (s >> 2);
         }
-        else if (SOETL_SUPPRESS_WARNING(sizeof(p) == 8))
+        else if (THOR_SUPPRESS_WARNING(sizeof(p) == 8))
         {
             return (s >> 3);
         }
-        SOETL_ASSERT(0); // Unknown pointer size
+        THOR_ASSERT(0); // Unknown pointer size
         return s;
     }
 };
@@ -129,8 +129,8 @@ template <> struct hash< long long >
 {
     size_type operator () ( long long t ) const
     {
-        SOETL_COMPILETIME_ASSERT( sizeof(t) == 8, InvalidSizeAssumption );
-        if ( SOETL_SUPPRESS_WARNING((sizeof(t)/sizeof(size_type)) == 2) )
+        THOR_COMPILETIME_ASSERT( sizeof(t) == 8, InvalidSizeAssumption );
+        if ( THOR_SUPPRESS_WARNING((sizeof(t)/sizeof(size_type)) == 2) )
         {
             // 64-bit t, 32-bit size_t
             return ((size_type)( t ) & (size_type)-1) ^ (size_type)( t >> (sizeof(size_type) * 8) );
@@ -138,7 +138,7 @@ template <> struct hash< long long >
         else 
         {
             // Both t and size_t are 64-bit
-            SOETL_ASSERT( sizeof(size_type) == sizeof(t) );
+            THOR_ASSERT( sizeof(size_type) == sizeof(t) );
             return (size_type)t;
         }
     }
@@ -148,8 +148,8 @@ template <> struct hash< unsigned long long >
 {
     size_type operator () ( unsigned long long t ) const
     {
-        SOETL_COMPILETIME_ASSERT( sizeof(t) == 8, InvalidSizeAssumption );
-        if ( SOETL_SUPPRESS_WARNING((sizeof(t)/sizeof(size_type)) == 2) )
+        THOR_COMPILETIME_ASSERT( sizeof(t) == 8, InvalidSizeAssumption );
+        if ( THOR_SUPPRESS_WARNING((sizeof(t)/sizeof(size_type)) == 2) )
         {
             // 64-bit t, 32-bit size_t
             return ((size_type)( t ) & (size_type)-1) ^ (size_type)( t >> (sizeof(size_type) * 8) );
@@ -157,7 +157,7 @@ template <> struct hash< unsigned long long >
         else 
         {
             // Both t and size_t are 64-bit
-            SOETL_ASSERT( sizeof(size_type) == sizeof(t) );
+            THOR_ASSERT( sizeof(size_type) == sizeof(t) );
             return (size_type)t;
         }
     }
@@ -168,7 +168,7 @@ template <> struct hash<float>
 {
     size_type operator () (float f) const
     {
-        SOETL_COMPILETIME_ASSERT(sizeof(f) == sizeof(unsigned), InvalidSizeAssumption);
+        THOR_COMPILETIME_ASSERT(sizeof(f) == sizeof(unsigned), InvalidSizeAssumption);
         return hash<unsigned>() (*(unsigned*)&f);
     }
 };
@@ -177,7 +177,7 @@ template <> struct hash<double>
 {
     size_type operator () (double d) const
     {
-        SOETL_COMPILETIME_ASSERT(sizeof(d) == sizeof(unsigned long long), InvalidSizeAssumption);
+        THOR_COMPILETIME_ASSERT(sizeof(d) == sizeof(unsigned long long), InvalidSizeAssumption);
         return hash<unsigned long long>() (*(unsigned long long*)&d);
     }
 };
@@ -186,12 +186,12 @@ template <> struct hash<long double>
 {
     size_type operator () (long double d) const
     {
-        SOETL_COMPILETIME_ASSERT(sizeof(d) == sizeof(unsigned long long), InvalidSizeAssumption);
+        THOR_COMPILETIME_ASSERT(sizeof(d) == sizeof(unsigned long long), InvalidSizeAssumption);
         return hash<unsigned long long>() (*(unsigned long long*)&d);
     }
 };
 
-}; // namespace soetl
+}; // namespace thor
 
 #endif
 

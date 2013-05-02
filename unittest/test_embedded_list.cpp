@@ -1,7 +1,7 @@
 #include "../embedded_list.h"
 #include "test_common.h"
 
-using namespace soetl;
+using namespace thor;
 
 template <class T> struct DeleteEntry
 {

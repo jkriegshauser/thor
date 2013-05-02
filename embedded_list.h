@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * embedded_list.h
@@ -46,39 +46,39 @@
  *   It is safe to delete objects inside the Predicate.
  */
 
-#ifndef SOETL_LIST_H
-#define SOETL_LIST_H
+#ifndef THOR_LIST_H
+#define THOR_LIST_H
 #pragma once
 
-#ifndef SOETL_BASETYPES_H
+#ifndef THOR_BASETYPES_H
 #include "basetypes.h"
 #endif
 
-#ifndef SOETL_TYPETRAITS_H
+#ifndef THOR_TYPETRAITS_H
 #include "typetraits.h"
 #endif
 
-#ifndef SOETL_ITERATOR_H
+#ifndef THOR_ITERATOR_H
 #include "iterator.h"
 #endif
 
-#ifndef SOETL_FUNCTION_H
+#ifndef THOR_FUNCTION_H
 #include "function.h"
 #endif
 
-#ifndef SOETL_ALGORITHM_H
+#ifndef THOR_ALGORITHM_H
 #include "algorithm.h"
 #endif
 
-#ifndef SOETL_FREELIST_H
+#ifndef THOR_FREELIST_H
 #include "freelist.h"
 #endif
 
-#ifndef SOETL_MEMORY_H
+#ifndef THOR_MEMORY_H
 #include "memory.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 //
@@ -113,13 +113,13 @@ protected:
     template<class T, embedded_list_link<T> T::*LINK> friend class embedded_list;
 #endif
 
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
     void* owner;
     void set_owner(void* o) { owner = o; }
     void verify_owner(void* o) const
     {
-        SOETL_DEBUG_ASSERT(owner == o);
-        SOETL_DEBUG_ASSERT(is_contained());
+        THOR_DEBUG_ASSERT(owner == o);
+        THOR_DEBUG_ASSERT(is_contained());
     }
 #else
     void set_owner(void*) {}
@@ -128,8 +128,8 @@ protected:
 
     void verify_free() const
     {
-        SOETL_ASSERT(!is_contained());
-        SOETL_DEBUG_ASSERT(owner == 0);
+        THOR_ASSERT(!is_contained());
+        THOR_DEBUG_ASSERT(owner == 0);
     }
 
     void clear()
@@ -158,24 +158,24 @@ public:
     typedef T&              reference;
     typedef const T*        const_pointer;
     typedef const T&        const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
     // iterator definitions
     struct iterator_base : public iterator_type<bidirectional_iterator_tag, T>
     {
         T* m_element;
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
         const embedded_list* m_list;
         iterator_base(T* n, const embedded_list* o) : m_element(n), m_list(o) {}
 #else
         iterator_base(T* n, const embedded_list*)   : m_element(n) {}
 #endif
-        void verify_not_end() const { SOETL_DEBUG_ASSERT(m_list->end().m_element != m_element);   }
+        void verify_not_end() const { THOR_DEBUG_ASSERT(m_list->end().m_element != m_element);   }
         void decr() { m_element = (m_element->*LINK).prev; }
         void incr() { m_element = (m_element->*LINK).next; }
-        bool operator == (const iterator_base& i) const { SOETL_DEBUG_ASSERT(m_list == i.m_list); return m_element == i.m_element; }
-        bool operator != (const iterator_base& i) const { SOETL_DEBUG_ASSERT(m_list == i.m_list); return m_element != i.m_element; }
+        bool operator == (const iterator_base& i) const { THOR_DEBUG_ASSERT(m_list == i.m_list); return m_element == i.m_element; }
+        bool operator != (const iterator_base& i) const { THOR_DEBUG_ASSERT(m_list == i.m_list); return m_element != i.m_element; }
     };
 
     template<class Traits> class fwd_iterator : public iterator_base
@@ -190,7 +190,7 @@ public:
         fwd_iterator(T* n, const embedded_list* l) : iterator_base(n, l) {}
         fwd_iterator(const nonconst_iterator& i) : iterator_base(i) {}
         selftype&  operator = (const nonconst_iterator& i)  { iterator_base::operator = (i); return *this; }
-        reference  operator * ()  const                     { verify_not_end(); SOETL_DEBUG_ASSERT(m_element != 0); return *m_element; }
+        reference  operator * ()  const                     { verify_not_end(); THOR_DEBUG_ASSERT(m_element != 0); return *m_element; }
         pointer    operator -> () const                     { verify_not_end(); return &(operator*()); }
         selftype&  operator -- ()     /* --iterator */      {                    decr(); return *this; }
         selftype   operator -- (int)  /* iterator-- */      { selftype n(*this); decr(); return n; }
@@ -210,7 +210,7 @@ public:
         rev_iterator(T* n, const embedded_list* l) : iterator_base(n, l) {}
         rev_iterator(const nonconst_iterator& i) : iterator_base(i) {}
         selftype&  operator = (const nonconst_iterator& i)  { iterator_base::operator = (i); return *this; }
-        reference  operator * ()  const                     { verify_not_end(); SOETL_DEBUG_ASSERT(m_element != 0); return *m_element; }
+        reference  operator * ()  const                     { verify_not_end(); THOR_DEBUG_ASSERT(m_element != 0); return *m_element; }
         pointer    operator -> () const                     { verify_not_end(); return &(operator*()); }
         selftype&  operator -- ()     /* --iterator */      {                    incr(); return *this; }
         selftype   operator -- (int)  /* iterator-- */      { selftype n(*this); incr(); return n; }
@@ -243,7 +243,7 @@ public:
     ~embedded_list()
     {
         // List should be empty at destruction time
-        SOETL_DEBUG_ASSERT(empty());
+        THOR_DEBUG_ASSERT(empty());
         remove_all();
         m_head.clear();
     }
@@ -309,28 +309,28 @@ public:
     // Accessing elements
     T& front()
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         T* obj = !empty() ? m_head.next : 0;
         return *obj;
     }
     
     const T& front() const
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         const T* obj = !empty() ? m_head.next : 0;
         return *obj;
     }
     
     T& back()
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         T* obj = !empty() ? m_head.prev : 0;
         return *obj;
     }
 
     const T& back() const
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         const T* obj = !empty() ? m_head.prev : 0;
         return *obj;
     }
@@ -338,7 +338,7 @@ public:
     // Adding elements to the front of the list
     T& push_front(T* p)
     {
-        SOETL_DEBUG_ASSERT(p != 0);
+        THOR_DEBUG_ASSERT(p != 0);
         link(p).verify_free();
         link(p).set_owner(this);
         link(p).next = m_head.next;
@@ -352,7 +352,7 @@ public:
     // Adding elements to the back of the list
     T& push_back(T* p)
     {
-        SOETL_DEBUG_ASSERT(p != 0);
+        THOR_DEBUG_ASSERT(p != 0);
         link(p).verify_free();
         link(p).set_owner(this);
         link(p).next = terminator();
@@ -365,7 +365,7 @@ public:
 
     /*gift*/ T* pop_front()
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         if (!empty())
         {
             pointer p = m_head.next;
@@ -387,7 +387,7 @@ public:
 
     /*gift*/ T* pop_back()
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         if (!empty())
         {
             pointer p = m_head.prev;
@@ -409,7 +409,7 @@ public:
 
     void swap(embedded_list& L)
     {
-        SOETL_ASSERT(this != &L);
+        THOR_ASSERT(this != &L);
         
         // must fix up terminators first
         // also note that pointers must be assigned simultaneously (i.e. m_head.prev->next = m_head.next->prev = terminator() doesn't work)
@@ -421,7 +421,7 @@ public:
         T* temp;
         { temp = m_head.prev; m_head.prev = L.m_head.prev; L.m_head.prev = temp; }
         { temp = m_head.next; m_head.next = L.m_head.next; L.m_head.next = temp; }
-        soetl::swap(m_size, L.m_size);
+        thor::swap(m_size, L.m_size);
 
         // Update ownership
         set_owner(this);
@@ -430,7 +430,7 @@ public:
 
     iterator insert(iterator pos, T* p)
     {
-        SOETL_DEBUG_ASSERT(p != 0);
+        THOR_DEBUG_ASSERT(p != 0);
         verify_iterator(pos);
         link(p).verify_free();
         
@@ -463,8 +463,8 @@ public:
 
     T* remove(T* pos)
     {
-        SOETL_DEBUG_ASSERT(pos != 0);
-        SOETL_DEBUG_ASSERT(pos != terminator());
+        THOR_DEBUG_ASSERT(pos != 0);
+        THOR_DEBUG_ASSERT(pos != terminator());
         link(pos).verify_owner(this);
 
         link(link(pos).next).prev = link(pos).prev;
@@ -557,7 +557,7 @@ public:
 
     void splice(iterator pos, embedded_list& L)
     {
-        SOETL_ASSERT(this != &L);
+        THOR_ASSERT(this != &L);
         verify_iterator(pos);
         
         if(!L.empty() && this != &L)
@@ -578,7 +578,7 @@ public:
 
     void splice(iterator pos, embedded_list& L, iterator i)
     {
-        SOETL_ASSERT(this != &L);
+        THOR_ASSERT(this != &L);
         verify_iterator(pos);
         L.verify_iterator(i);
         i.verify_not_end();
@@ -609,14 +609,14 @@ public:
     }
 
     // list must be sorted in order to use this.
-    // The iterator returned is the new end, similar to how soetl::unique works.
+    // The iterator returned is the new end, similar to how thor::unique works.
     iterator unique()
     {
         return iterator(unique_internal(equal_to<T>()), this);
     }
 
     // list must be sorted in order to use this.
-    // The iterator returned is the new end, similar to how soetl::unique works.
+    // The iterator returned is the new end, similar to how thor::unique works.
     template <class BinaryPredicate> iterator unique(BinaryPredicate pred)
     {
         return iterator(unique_internal(pred), this);
@@ -645,22 +645,22 @@ public:
     // extensions
     bool validate() const
     {
-#define SOETL_ASSERT_RETURN(expr) SOETL_ASSERT(expr); if (!(expr)) return false
-        SOETL_ASSERT_RETURN(link(m_head.next).prev == terminator());
-        SOETL_ASSERT_RETURN(link(m_head.prev).next == terminator());
+#define THOR_ASSERT_RETURN(expr) THOR_ASSERT(expr); if (!(expr)) return false
+        THOR_ASSERT_RETURN(link(m_head.next).prev == terminator());
+        THOR_ASSERT_RETURN(link(m_head.prev).next == terminator());
         size_type localcount = 0;
         T* n = m_head.next;
         while (n != terminator())
         {
             link(n).verify_owner();
-            SOETL_ASSERT_RETURN(link(link(n).next).prev == n);
-            SOETL_ASSERT_RETURN(link(link(n).prev).next == n);
+            THOR_ASSERT_RETURN(link(link(n).next).prev == n);
+            THOR_ASSERT_RETURN(link(link(n).prev).next == n);
             ++localcount;
             n = link(n).next;
         }
-        SOETL_ASSERT_RETURN(localcount == m_size);
+        THOR_ASSERT_RETURN(localcount == m_size);
         return true;
-#undef SOETL_ASSERT_RETURN
+#undef THOR_ASSERT_RETURN
     }
 
     // Moves the item at 'which' to before 'pos'
@@ -685,8 +685,8 @@ public:
 
     void move(T* which, iterator pos)
     {
-        SOETL_DEBUG_ASSERT(which != 0);
-        SOETL_DEBUG_ASSERT(which != terminator());
+        THOR_DEBUG_ASSERT(which != 0);
+        THOR_DEBUG_ASSERT(which != terminator());
         link(which).verify_owner(this);
         verify_iterator(pos);
 
@@ -710,7 +710,7 @@ protected:
 
     T* terminator() const
     {
-        return (T*)((soetl_byte*)&m_head - SOETL_OFFSET_OF(T, *LINK));
+        return (T*)((thor_byte*)&m_head - THOR_OFFSET_OF(T, *LINK));
     }
 
     static embedded_list_link<T>& link(T* p)
@@ -725,7 +725,7 @@ protected:
 
     void set_owner(void* owner)
     {
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
         T* p = m_head.next;
         while (p != terminator())
         {
@@ -735,7 +735,7 @@ protected:
 #endif
     }
 
-    void verify_iterator(const iterator_base& i) const { SOETL_DEBUG_ASSERT(i.m_list == this); }
+    void verify_iterator(const iterator_base& i) const { THOR_DEBUG_ASSERT(i.m_list == this); }
 
     // Helper functions
     template <class BinaryPredicate> T* unique_internal(BinaryPredicate pred)
@@ -764,7 +764,7 @@ protected:
 
     template <class StrictWeakOrdering> void merge_internal(embedded_list& rhs, StrictWeakOrdering comp)
     {
-        SOETL_ASSERT(this != &rhs);
+        THOR_ASSERT(this != &rhs);
         if (this != &rhs && !rhs.empty())
         {
             if (!empty())
@@ -809,7 +809,7 @@ protected:
         embedded_list carry;
         embedded_list counter[64];
 
-        soetl_size_type fill = 0, i;
+        thor_size_type fill = 0, i;
         while (!empty())
         {
             carry.splice(carry.begin(), *this, begin());
@@ -836,40 +836,40 @@ protected:
 
 
 // Swap specialization
-template <class T, embedded_list_link<T> T::*U> void swap(soetl::embedded_list<T,U>& lhs, soetl::embedded_list<T,U>& rhs)
+template <class T, embedded_list_link<T> T::*U> void swap(thor::embedded_list<T,U>& lhs, thor::embedded_list<T,U>& rhs)
 {
     lhs.swap(rhs);
 }
 
-} // namespace soetl
+} // namespace thor
 
 // Global operators
-template <class T, soetl::embedded_list_link<T> T::*U> bool operator == (const soetl::embedded_list<T,U>& l1, const soetl::embedded_list<T,U>& l2)
+template <class T, thor::embedded_list_link<T> T::*U> bool operator == (const thor::embedded_list<T,U>& l1, const thor::embedded_list<T,U>& l2)
 {
-    return l1.size() == l2.size() && soetl::equal(l1.begin(), l1.end(), l2.begin());
+    return l1.size() == l2.size() && thor::equal(l1.begin(), l1.end(), l2.begin());
 }
 
-template <class T, soetl::embedded_list_link<T> T::*U> bool operator != (const soetl::embedded_list<T,U>& l1, const soetl::embedded_list<T,U>& l2)
+template <class T, thor::embedded_list_link<T> T::*U> bool operator != (const thor::embedded_list<T,U>& l1, const thor::embedded_list<T,U>& l2)
 {
     return !(l1 == l2);
 }
 
-template <class T, soetl::embedded_list_link<T> T::*U> bool operator < (const soetl::embedded_list<T,U>& l1, const soetl::embedded_list<T,U>& l2)
+template <class T, thor::embedded_list_link<T> T::*U> bool operator < (const thor::embedded_list<T,U>& l1, const thor::embedded_list<T,U>& l2)
 {
-    return soetl::lexicographical_compare(l1.begin(), l1.end(), l2.begin(), l2.end());
+    return thor::lexicographical_compare(l1.begin(), l1.end(), l2.begin(), l2.end());
 }
 
-template <class T, soetl::embedded_list_link<T> T::*U> bool operator > (const soetl::embedded_list<T,U>& l1, const soetl::embedded_list<T,U>& l2)
+template <class T, thor::embedded_list_link<T> T::*U> bool operator > (const thor::embedded_list<T,U>& l1, const thor::embedded_list<T,U>& l2)
 {
-    return soetl::lexicographical_compare(l1.begin(), l1.end(), l2.begin(), l2.end(), soetl::greater<T>());
+    return thor::lexicographical_compare(l1.begin(), l1.end(), l2.begin(), l2.end(), thor::greater<T>());
 }
 
-template <class T, soetl::embedded_list_link<T> T::*U> bool operator <= (const soetl::embedded_list<T,U>& l1, const soetl::embedded_list<T,U>& l2)
+template <class T, thor::embedded_list_link<T> T::*U> bool operator <= (const thor::embedded_list<T,U>& l1, const thor::embedded_list<T,U>& l2)
 {
     return !(l1 > l2);
 }
 
-template <class T, soetl::embedded_list_link<T> T::*U> bool operator >= (const soetl::embedded_list<T,U>& l1, const soetl::embedded_list<T,U>& l2)
+template <class T, thor::embedded_list_link<T> T::*U> bool operator >= (const thor::embedded_list<T,U>& l1, const thor::embedded_list<T,U>& l2)
 {
     return !(l1 < l2);
 }

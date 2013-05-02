@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * algorithm.h
@@ -6,29 +6,29 @@
  * This file defines STL-compatible algorithms
  */
 
-#ifndef SOETL_ALGORITHM_H
-#define SOETL_ALGORITHM_H
+#ifndef THOR_ALGORITHM_H
+#define THOR_ALGORITHM_H
 #pragma once
 
 #include <stdlib.h>
 
-#ifndef SOETL_SORT_H
+#ifndef THOR_SORT_H
 #include "sort.h"
 #endif
 
-#ifndef SOETL_SWAP_H
+#ifndef THOR_SWAP_H
 #include "swap.h"
 #endif
 
-#ifndef SOETL_HEAP_H
+#ifndef THOR_HEAP_H
 #include "heap.h"
 #endif
 
-#ifndef SOETL_PAIR_H
+#ifndef THOR_PAIR_H
 #include "pair.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 template <class InputIterator1, class InputIterator2>
@@ -168,7 +168,7 @@ template <class InputIterator, class UnaryPredicate> UnaryPredicate for_each(Inp
 
 template <class InputIterator> void iter_swap(InputIterator first, InputIterator second)
 {
-    soetl::swap(*first, *second);
+    thor::swap(*first, *second);
 }
 
 template <class ForwardIterator1, class ForwardIterator2>
@@ -195,7 +195,7 @@ template <class RandomAccessIterator> void random_shuffle(RandomAccessIterator f
 
     for (RandomAccessIterator iter = first + 1; iter != last; ++iter)
     {
-        soetl::iter_swap(iter, first + __random((iter - first) + 1));
+        thor::iter_swap(iter, first + __random((iter - first) + 1));
     }
 }
 
@@ -208,7 +208,7 @@ template <class RandomAccessIterator, class RandomNumberGenerator> void random_s
 
     for (RandomAccessIterator iter = first + 1; iter != last; ++iter)
     {
-        soetl::iter_swap(iter, first + prng((iter - first) + 1));
+        thor::iter_swap(iter, first + prng((iter - first) + 1));
     }
 }
 
@@ -253,13 +253,13 @@ OutputIterator merge(InputIterator1 first1, InputIterator1 last1,
         }
         ++result;
     }
-    return soetl::copy(first2, last2, soetl::copy(first1, last1, result));
+    return thor::copy(first2, last2, thor::copy(first1, last1, result));
 }
 
 template <class ForwardIterator, class T> ForwardIterator lower_bound(ForwardIterator first, ForwardIterator last, const T& t)
 {
     difference_type size = distance(first, last);
-    SOETL_ASSERT(size >= 0);
+    THOR_ASSERT(size >= 0);
     difference_type half;
     ForwardIterator middle;
 
@@ -284,8 +284,8 @@ template <class ForwardIterator, class T> ForwardIterator lower_bound(ForwardIte
 
 template <class ForwardIterator, class T, class LessThanComparable> ForwardIterator lower_bound(ForwardIterator first, ForwardIterator last, const T& t, LessThanComparable comp)
 {
-    difference_type size = soetl::distance(first, last);
-    SOETL_ASSERT(size >= 0);
+    difference_type size = thor::distance(first, last);
+    THOR_ASSERT(size >= 0);
     difference_type half;
     ForwardIterator middle;
 
@@ -293,7 +293,7 @@ template <class ForwardIterator, class T, class LessThanComparable> ForwardItera
     {
         half = size >> 1;
         middle = first;
-        soetl::advance(middle, half);
+        thor::advance(middle, half);
         if (comp(*middle, t))
         {
             first = middle;
@@ -310,15 +310,15 @@ template <class ForwardIterator, class T, class LessThanComparable> ForwardItera
 
 template <class ForwardIterator, class T> ForwardIterator upper_bound(ForwardIterator first, ForwardIterator last, const T& t)
 {
-    difference_type size = soetl::distance(first, last);
-    SOETL_ASSERT(size >= 0);
+    difference_type size = thor::distance(first, last);
+    THOR_ASSERT(size >= 0);
     difference_type half;
 
     while (size > 0)
     {
         half = size >> 1;
         ForwardIterator middle = first;
-        soetl::advance(middle, half);
+        thor::advance(middle, half);
         if (t < *middle)
         {
             size = half;
@@ -335,15 +335,15 @@ template <class ForwardIterator, class T> ForwardIterator upper_bound(ForwardIte
 
 template <class ForwardIterator, class T, class LessThanComparable> ForwardIterator upper_bound(ForwardIterator first, ForwardIterator last, const T& t, LessThanComparable comp)
 {
-    difference_type size = soetl::distance(first, last);
-    SOETL_ASSERT(size >= 0);
+    difference_type size = thor::distance(first, last);
+    THOR_ASSERT(size >= 0);
     difference_type half;
 
     while (size > 0)
     {
         half = size >> 1;
         ForwardIterator middle = first;
-        soetl::advance(middle, half);
+        thor::advance(middle, half);
         if (comp(t, *middle))
         {
             size = half;
@@ -358,17 +358,17 @@ template <class ForwardIterator, class T, class LessThanComparable> ForwardItera
     return first;
 }
 
-template <class ForwardIterator, class T> soetl::pair<ForwardIterator, ForwardIterator> equal_range(ForwardIterator first, ForwardIterator last, const T& t)
+template <class ForwardIterator, class T> thor::pair<ForwardIterator, ForwardIterator> equal_range(ForwardIterator first, ForwardIterator last, const T& t)
 {
-    difference_type size = soetl::distance(first, last);
-    SOETL_ASSERT(size >= 0);
+    difference_type size = thor::distance(first, last);
+    THOR_ASSERT(size >= 0);
     difference_type half;
 
     while (size > 0)
     {
         half = size >> 1;
         ForwardIterator middle = first;
-        soetl::advance(middle, half);
+        thor::advance(middle, half);
         if (*middle < t)
         {
             first = middle;
@@ -381,27 +381,27 @@ template <class ForwardIterator, class T> soetl::pair<ForwardIterator, ForwardIt
         }
         else
         {
-            soetl::pair<ForwardIterator, ForwardIterator> result;
-            result.first = soetl::lower_bound(first, middle, t);
-            soetl::advance(result.first, size);
-            result.second = soetl::upper_bound(++middle, first, t);
+            thor::pair<ForwardIterator, ForwardIterator> result;
+            result.first = thor::lower_bound(first, middle, t);
+            thor::advance(result.first, size);
+            result.second = thor::upper_bound(++middle, first, t);
             return result;
         }
     }
-    return soetl::pair<ForwardIterator, ForwardIterator>(first, first);
+    return thor::pair<ForwardIterator, ForwardIterator>(first, first);
 }
 
-template <class ForwardIterator, class T, class LessThanComparable> soetl::pair<ForwardIterator, ForwardIterator> equal_range(ForwardIterator first, ForwardIterator last, const T& t, LessThanComparable comp)
+template <class ForwardIterator, class T, class LessThanComparable> thor::pair<ForwardIterator, ForwardIterator> equal_range(ForwardIterator first, ForwardIterator last, const T& t, LessThanComparable comp)
 {
-    difference_type size = soetl::distance(first, last);
-    SOETL_ASSERT(size >= 0);
+    difference_type size = thor::distance(first, last);
+    THOR_ASSERT(size >= 0);
     difference_type half;
 
     while (size > 0)
     {
         half = size >> 1;
         ForwardIterator middle = first;
-        soetl::advance(middle, half);
+        thor::advance(middle, half);
         if (comp(*middle, t))
         {
             first = middle;
@@ -414,14 +414,14 @@ template <class ForwardIterator, class T, class LessThanComparable> soetl::pair<
         }
         else
         {
-            soetl::pair<ForwardIterator, ForwardIterator> result;
-            result.first = soetl::lower_bound(first, middle, t, comp);
-            soetl::advance(result.first, size);
-            result.second = soetl::upper_bound(++middle, first, t, comp);
+            thor::pair<ForwardIterator, ForwardIterator> result;
+            result.first = thor::lower_bound(first, middle, t, comp);
+            thor::advance(result.first, size);
+            result.second = thor::upper_bound(++middle, first, t, comp);
             return result;
         }
     }
-    return soetl::pair<ForwardIterator, ForwardIterator>(first, first);
+    return thor::pair<ForwardIterator, ForwardIterator>(first, first);
 }
 
 template <class BidirectionalIterator> void reverse(BidirectionalIterator first, BidirectionalIterator last)
@@ -433,7 +433,7 @@ template <class BidirectionalIterator> void reverse(BidirectionalIterator first,
 
     while (first != --last)
     {
-        soetl::iter_swap(first, last);
+        thor::iter_swap(first, last);
         if (++first == last)
         {
             break;
@@ -469,26 +469,26 @@ template <class ForwardIterator, class OutputIterator, class Predicate> OutputIt
 
 template <class ForwardIterator, class T> ForwardIterator remove(ForwardIterator first, ForwardIterator last, const T& value)
 {
-    first = soetl::find(first, last, value);
+    first = thor::find(first, last, value);
     if (first == last)
     {
         return first;
     }
 
     ForwardIterator next = first;
-    return soetl::remove_copy(++next, last, first, value);
+    return thor::remove_copy(++next, last, first, value);
 }
 
 template <class ForwardIterator, class Predicate> ForwardIterator remove_if(ForwardIterator first, ForwardIterator last, Predicate pred)
 {
-    first = soetl::find_if(first, last, pred);
+    first = thor::find_if(first, last, pred);
     if (first == last)
     {
         return first;
     }
 
     ForwardIterator next = first;
-    return soetl::remove_copy_if(++next, last, first, pred);
+    return thor::remove_copy_if(++next, last, first, pred);
 }
 
 template <class RingElement>
@@ -518,7 +518,7 @@ ForwardIterator __rotate(ForwardIterator first, ForwardIterator middle, ForwardI
     ForwardIterator first2 = middle;
     do
     {
-        soetl::swap(*first++, *first2++);
+        thor::swap(*first++, *first2++);
         if (first == middle)
         {
             middle = first2;
@@ -531,7 +531,7 @@ ForwardIterator __rotate(ForwardIterator first, ForwardIterator middle, ForwardI
 
     while (first2 != last)
     {
-        soetl::swap (*first++, *first2++);
+        thor::swap (*first++, *first2++);
         if (first == middle)
         {
             middle = first2;
@@ -557,22 +557,22 @@ BidirectionalIterator __rotate(BidirectionalIterator first, BidirectionalIterato
         return first;
     }
 
-    soetl::reverse(first,  middle);
-    soetl::reverse(middle, last);
+    thor::reverse(first,  middle);
+    thor::reverse(middle, last);
 
     while (first != middle && middle != last)
     {
-        soetl::swap (*first++, *--last);
+        thor::swap (*first++, *--last);
     }
 
     if (first == middle)
     {
-        soetl::reverse(middle, last);
+        thor::reverse(middle, last);
         return last;
     }
     else
     {
-        soetl::reverse(first,  middle);
+        thor::reverse(first,  middle);
         return first;
     }
 }
@@ -591,7 +591,7 @@ template <class RandomAccessIterator, class T> RandomAccessIterator __rotate(Ran
 
     if (k == l)
     {
-        soetl::swap_ranges(first, middle, middle);
+        thor::swap_ranges(first, middle, middle);
         return result;
     }
 
@@ -641,12 +641,12 @@ template <class RandomAccessIterator, class T> RandomAccessIterator __rotate(Ran
 
 template <class RandomAccessIterator> RandomAccessIterator __rotate(RandomAccessIterator first, RandomAccessIterator middle, RandomAccessIterator last, const random_access_iterator_tag&)
 {
-    return __rotate(first, middle, last, SOETL_GET_VALUE_TYPE(first, RandomAccessIterator));
+    return __rotate(first, middle, last, THOR_GET_VALUE_TYPE(first, RandomAccessIterator));
 }
 
 template <class ForwardIterator> ForwardIterator rotate(ForwardIterator first, ForwardIterator middle, ForwardIterator last)
 {
-    return __rotate(first, middle, last, SOETL_GET_CATEGORY(first, ForwardIterator));
+    return __rotate(first, middle, last, THOR_GET_CATEGORY(first, ForwardIterator));
 }
 
 // Windows.h #defines min and max, so only include them if not already defined.
@@ -752,6 +752,6 @@ template <class InputIterator, class T> inline T accumulate( InputIterator first
     return __internal_accumulate( first, last, val);
 }
 
-} // namespace soetl
+} // namespace thor
 
 #endif

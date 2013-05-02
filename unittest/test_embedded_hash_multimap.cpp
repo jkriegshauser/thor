@@ -3,15 +3,15 @@
 
 #include <string>
 
-using namespace soetl;
+using namespace thor;
 
-namespace soetl
+namespace thor
 {
     template <> struct hash<std::string>
     {
-        soetl::size_type operator () (const std::string& key) const
+        thor::size_type operator () (const std::string& key) const
         {
-            return soetl::__hashstring(key.c_str());
+            return thor::__hashstring(key.c_str());
         }
     };
 }

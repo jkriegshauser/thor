@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * queue.h
@@ -7,26 +7,26 @@
  * Note that stack is not an actual container, it provides a subset of functionality for an underlying container
  */
 
-#ifndef SOETL_QUEUE_H
-#define SOETL_QUEUE_H
+#ifndef THOR_QUEUE_H
+#define THOR_QUEUE_H
 #pragma once
 
-#ifndef SOETL_DEQUE_H
+#ifndef THOR_DEQUE_H
 #include "deque.h"
 #endif
 
-#ifndef SOETL_VECTOR_H
+#ifndef THOR_VECTOR_H
 #include "vector.h"
 #endif
 
-#ifndef SOETL_HEAP_H
+#ifndef THOR_HEAP_H
 #include "heap.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
-// soetl::queue
+// thor::queue
 template <class T, class Sequence = deque<T> > class queue
 {
 public:
@@ -58,25 +58,25 @@ public:
 
     T& front()
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         return m_container.front();
     }
 
     const T& front() const
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         return m_container.front();
     }
 
     T& back()
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         return m_container.back();
     }
 
     const T& back() const
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         return m_container.back();
     }
 
@@ -87,7 +87,7 @@ public:
 
     void pop()
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         m_container.pop_front();
     }
 
@@ -100,7 +100,7 @@ private:
     Sequence m_container;
 };
 
-// soetl::priority_queue
+// thor::priority_queue
 template <class T, class Sequence = vector<T>, class Compare = less<T> > class priority_queue
 {
 public:
@@ -133,7 +133,7 @@ public:
     
     const value_type& top() const
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         if (m_root.m_pushcount != 0)
         {
             heapify();
@@ -154,14 +154,14 @@ public:
     }
     void pop()
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         if (m_root.m_pushcount != 0)
         {
             heapify();
         }
         pop_heap(m_container.begin(), m_container.end(), comp());
         m_container.pop_back();
-        SOETL_DEBUG_ASSERT(is_heap(m_container.begin(), m_container.end(), comp()));
+        THOR_DEBUG_ASSERT(is_heap(m_container.begin(), m_container.end(), comp()));
     }
 
     // Extensions
@@ -190,10 +190,10 @@ public:
 private:
     void heapify() const
     {
-        SOETL_DEBUG_ASSERT(m_root.m_pushcount != 0);
+        THOR_DEBUG_ASSERT(m_root.m_pushcount != 0);
         if (m_root.m_pushcount >= size() || m_root.m_pushcount > 2)
         {
-            SOETL_DEBUG_ASSERT(m_root.m_pushcount == size() || is_heap(m_container.begin(), m_container.end() - m_root.m_pushcount, comp()));
+            THOR_DEBUG_ASSERT(m_root.m_pushcount == size() || is_heap(m_container.begin(), m_container.end() - m_root.m_pushcount, comp()));
 
             // Just rebuild the heap
             make_heap(m_container.begin(), m_container.end(), c);
@@ -201,7 +201,7 @@ private:
         else
         {
             // Just push the queued up values
-            SOETL_DEBUG_ASSERT(is_heap(m_container.begin(), m_container.end() - m_root.m_pushcount, comp()));
+            THOR_DEBUG_ASSERT(is_heap(m_container.begin(), m_container.end() - m_root.m_pushcount, comp()));
             Sequence::iterator iter(m_container.end());
             iter -= m_root.m_pushcount;
             do
@@ -211,7 +211,7 @@ private:
         }
 
         m_root.m_pushcount = 0;
-        SOETL_DEBUG_ASSERT(is_heap(m_container.begin(), m_container.end(), comp()));
+        THOR_DEBUG_ASSERT(is_heap(m_container.begin(), m_container.end(), comp()));
     }
 
     Compare& comp()
@@ -236,7 +236,7 @@ private:
     mutable empty_member_opt m_root;
 };
 
-} // namespace soetl
+} // namespace thor
 
 // Global operators
 template <class T, class Sequence>

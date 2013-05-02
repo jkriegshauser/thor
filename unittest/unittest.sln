@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio 11
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "unittest", "unittest.vcxproj", "{E7FE3FD4-8DB3-4C95-9F8E-84A8E5E4B59E}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "soetl", "..\soetl.vcxproj", "{C904FF4C-024A-4FD0-AE89-DBD10655A372}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "thor", "..\thor.vcxproj", "{C904FF4C-024A-4FD0-AE89-DBD10655A372}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "gtest", "..\gtest-1.6.0\msvc\gtest.vcxproj", "{C8F6C172-56F2-4E76-B5FA-C3B423B31BE7}"
 EndProject
@@ -16,7 +16,7 @@ Global
 		SccNumberOfProjects = 4
 		SccProjectFilePathRelativizedFromConnection3 = msvc\\
 		SccProjectUniqueName1 = unittest.vcxproj
-		SccProjectUniqueName2 = ..\\soetl.vcxproj
+		SccProjectUniqueName2 = ..\\thor.vcxproj
 		SccProjectUniqueName3 = ..\\gtest-1.6.0\\msvc\\gtest.vcxproj
 	EndGlobalSection
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

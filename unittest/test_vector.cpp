@@ -16,9 +16,9 @@ template <class Iter> void test_iterator(Iter iter)
     EXPECT_TRUE(i - iter == 0);
 }
 
-template <class T> bool test_inheritance(soetl::vector<T>& v)
+template <class T> bool test_inheritance(thor::vector<T>& v)
 {
-    typedef soetl::vector<T> vec;
+    typedef thor::vector<T> vec;
     v.push_back();
     v.insert(v.begin());
 
@@ -27,7 +27,7 @@ template <class T> bool test_inheritance(soetl::vector<T>& v)
 
 template <class T, unsigned T_PREALLOC> bool test_vector()
 {
-    typedef soetl::vector<T, T_PREALLOC> vec;
+    typedef thor::vector<T, T_PREALLOC> vec;
     EXPECT_TRUE(vec().size() == 0);
     EXPECT_TRUE(vec().capacity() == 0);
     {
@@ -74,7 +74,7 @@ template <class T, unsigned T_PREALLOC> bool test_vector()
         {
             vec v2(v.begin(), v.end());
             EXPECT_TRUE(v2.size() == v.size());
-            if (SOETL_SUPPRESS_WARNING(T_PREALLOC) == 0)
+            if (THOR_SUPPRESS_WARNING(T_PREALLOC) == 0)
             {
                 EXPECT_TRUE(v2.capacity() == v.size());
             }
@@ -105,7 +105,7 @@ template <class T, unsigned T_PREALLOC> bool test_vector()
         EXPECT_TRUE(v.size() == 3);
     }
     {
-        for (soetl::size_type i = 0; i != 100; ++i)
+        for (thor::size_type i = 0; i != 100; ++i)
         {
             vec v(i);
             EXPECT_TRUE(v.size() == i);
@@ -174,7 +174,7 @@ template <unsigned T_PREALLOC> bool test_extensions()
 {
     {
         // Test pointer extensions
-        typedef soetl::vector<s*, T_PREALLOC> vec;
+        typedef thor::vector<s*, T_PREALLOC> vec;
         vec v;
         v.push_back(new s);
         v.delete_all();
@@ -185,7 +185,7 @@ template <unsigned T_PREALLOC> bool test_extensions()
     }
 
     {
-        typedef soetl::vector<s, T_PREALLOC> vec;
+        typedef thor::vector<s, T_PREALLOC> vec;
         vec v;
         v.push_back();
 
@@ -210,7 +210,7 @@ template <unsigned T_PREALLOC> bool test_extensions()
     }
 
     {
-        typedef soetl::vector<int, T_PREALLOC> vec;
+        typedef thor::vector<int, T_PREALLOC> vec;
         vec v;
         v.push_back(0);
         v.push_back(1);
@@ -240,15 +240,15 @@ TEST(test_vector, test_vector)
     test_extensions<5>();
 
     int a[] = { 1, 2, 3, 4, 5, 6 };
-    soetl::vector<int, 3> v1(a, &a[2]);
+    thor::vector<int, 3> v1(a, &a[2]);
     test_inheritance(v1);
     v1.clear();
     v1.reduce(1);
     EXPECT_TRUE(v1.capacity() == 3);
     v1.assign(a, &a[2]);
 
-    soetl::vector<int> v2(&a[2], &a[4]);
-    soetl::vector<int, 10> v3(&a[4], &a[6]);
+    thor::vector<int> v2(&a[2], &a[4]);
+    thor::vector<int, 10> v3(&a[4], &a[6]);
 
     // Test out swap functionality with preallocated containers
     v2.swap(v3);

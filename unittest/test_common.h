@@ -21,7 +21,7 @@ struct s
     int params;
     int* test;
 
-    soetl_byte __unused[64]; // Just make the class much larger.
+    thor_byte __unused[64]; // Just make the class much larger.
 
     s() { params = 0; test = new int(0); };
     s(int i) { params = 1; test = new int(i); };
@@ -73,13 +73,13 @@ __declspec(align(32)) struct aligntest
     {
         padding[0] = 0;
         assert(((size_t)this % 32) == 0);
-        SOETL_COMPILETIME_ASSERT(sizeof(aligntest) == 32, SizeError);
+        THOR_COMPILETIME_ASSERT(sizeof(aligntest) == 32, SizeError);
     }
     aligntest(int i)
     {
         padding[0] = i;
         assert(((size_t)this % 32) == 0);
-        SOETL_COMPILETIME_ASSERT(sizeof(aligntest) == 32, SizeError);
+        THOR_COMPILETIME_ASSERT(sizeof(aligntest) == 32, SizeError);
     }
 
     bool operator < (const aligntest& rhs) const
@@ -96,7 +96,7 @@ inline bool operator == ( const aligntest& lhs, const aligntest& rhs )
 }
 
 // Hash functions
-namespace soetl
+namespace thor
 {
     template<> struct hash<s>
     {
@@ -265,7 +265,7 @@ template <class Validator, class Container> bool test_erase(Container& c)
 
     EXPECT_TRUE(c.size() > 3);
     typename Container::size_type size = c.size();
-    SOETL_UNUSED(size);
+    THOR_UNUSED(size);
 
     c.erase(++c.begin());
     EXPECT_TRUE(c.size() == --size);
@@ -288,7 +288,7 @@ template <class Container, class Validator, class T> bool test_resize(const T& t
 
     Container c;
     Validator v;
-    for (soetl_size_type i = 0; i < 21; i += 3)
+    for (thor_size_type i = 0; i < 21; i += 3)
     {
         c.resize(i, t);
         b &= v(c);

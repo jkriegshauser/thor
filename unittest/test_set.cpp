@@ -5,7 +5,7 @@ template <class Key> bool test_set()
 {
     bool b = true;
 
-    typedef soetl::set<Key> set;
+    typedef thor::set<Key> set;
 
     set m;
     EXPECT_TRUE(m.begin() == m.end());
@@ -14,7 +14,7 @@ template <class Key> bool test_set()
     EXPECT_TRUE(m.empty());
 
     {
-        soetl::pair<set::iterator, bool> result = m.insert(set::value_type(Key(0)));
+        thor::pair<set::iterator, bool> result = m.insert(set::value_type(Key(0)));
         EXPECT_TRUE((*result.first) == Key(0));
         // (*result.first) = Key(1); // Should fail to compile
         EXPECT_TRUE(result.second == true);
@@ -45,7 +45,7 @@ template <class Key> bool test_set()
         EXPECT_TRUE(iter == m.end());
         iter = m.upper_bound(Key(0));
         EXPECT_TRUE(iter == m.end());
-        soetl::pair<set::const_iterator, set::const_iterator> result = m.equal_range(Key(0));
+        thor::pair<set::const_iterator, set::const_iterator> result = m.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -78,7 +78,7 @@ template <class Key> bool test_set()
         EXPECT_TRUE(iter == k.end());
         iter = k.upper_bound(Key(0));
         EXPECT_TRUE(iter == k.end());
-        soetl::pair<set::const_iterator, set::const_iterator> result = k.equal_range(Key(0));
+        thor::pair<set::const_iterator, set::const_iterator> result = k.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -120,12 +120,12 @@ template <class Key> bool test_set()
         {
             EXPECT_TRUE(Key(i) < (*u));
         }
-        soetl::pair<set::iterator, set::iterator> e = m.equal_range(Key(i));
+        thor::pair<set::iterator, set::iterator> e = m.equal_range(Key(i));
         EXPECT_TRUE(e.first == l);
         EXPECT_TRUE(e.second == u);
     }
 
-    soetl::size_type size = 0;
+    thor::size_type size = 0;
     Key last = Key();
     for (set::iterator iter(m.begin()); iter != m.end(); ++iter)
     {
@@ -189,7 +189,7 @@ template <class Key> bool test_multiset()
 {
     bool b = true;
 
-    typedef soetl::multiset<Key> set;
+    typedef thor::multiset<Key> set;
 
     set m;
     EXPECT_TRUE(m.begin() == m.end());
@@ -227,7 +227,7 @@ template <class Key> bool test_multiset()
         EXPECT_TRUE(iter == m.end());
         iter = m.upper_bound(Key(0));
         EXPECT_TRUE(iter == m.end());
-        soetl::pair<set::const_iterator, set::const_iterator> result = m.equal_range(Key(0));
+        thor::pair<set::const_iterator, set::const_iterator> result = m.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -260,7 +260,7 @@ template <class Key> bool test_multiset()
         EXPECT_TRUE(iter == k.end());
         iter = k.upper_bound(Key(0));
         EXPECT_TRUE(iter == k.end());
-        soetl::pair<set::const_iterator, set::const_iterator> result = k.equal_range(Key(0));
+        thor::pair<set::const_iterator, set::const_iterator> result = k.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -303,12 +303,12 @@ template <class Key> bool test_multiset()
         {
             EXPECT_TRUE(Key(i) < (*u));
         }
-        soetl::pair<set::iterator, set::iterator> e = m.equal_range(Key(i));
+        thor::pair<set::iterator, set::iterator> e = m.equal_range(Key(i));
         EXPECT_TRUE(e.first == l);
         EXPECT_TRUE(e.second == u);
     }
 
-    soetl::size_type size = 0;
+    thor::size_type size = 0;
     Key last = Key();
     for (set::iterator iter(m.begin()); iter != m.end(); ++iter)
     {

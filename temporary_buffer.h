@@ -1,34 +1,34 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * temporary_buffer.h
  *
- * ** SOETL INTERNAL FILE - NOT FOR APPLICATION USE **
+ * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
  *
  * This file defines an internally-used temporary buffer (a sort of simplified vector).
  */
 
-#ifndef SOETL_TEMPORARY_BUFFER_H
-#define SOETL_TEMPORARY_BUFFER_H
+#ifndef THOR_TEMPORARY_BUFFER_H
+#define THOR_TEMPORARY_BUFFER_H
 #pragma once
 
-#ifndef SOETL_BASETYPES_H
+#ifndef THOR_BASETYPES_H
 #include "basetypes.h"
 #endif
 
-#ifndef SOETL_ITERATOR_H
+#ifndef THOR_ITERATOR_H
 #include "iterator.h"
 #endif
 
-#ifndef SOETL_MEMORY_H
+#ifndef THOR_MEMORY_H
 #include "memory.h"
 #endif
 
-#ifndef SOETL_TYPETRAITS_H
+#ifndef THOR_TYPETRAITS_H
 #include "typetraits.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 template <class ForwardIterator, class T> class __TemporaryBuffer
@@ -36,7 +36,7 @@ template <class ForwardIterator, class T> class __TemporaryBuffer
 public:
     __TemporaryBuffer(ForwardIterator first, ForwardIterator last)
     {
-        m_size = soetl::distance(first, last);
+        m_size = thor::distance(first, last);
         m_requested_size = m_size;
         m_elements = memory::align_alloc<T>::alloc(m_size);
         typetraits<T>::range_construct(m_elements, m_elements + m_size);

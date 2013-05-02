@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * set.h
@@ -10,26 +10,26 @@
  * - The value_comp() functions are not implemented.
  */
 
-#ifndef SOETL_SET_H
-#define SOETL_SET_H
+#ifndef THOR_SET_H
+#define THOR_SET_H
 #pragma once
 
-#ifndef SOETL_TREE_H
+#ifndef THOR_TREE_H
 #include "tree.h"
 #endif
 
-#ifndef SOETL_FUNCTION_H
+#ifndef THOR_FUNCTION_H
 #include "function.h"
 #endif
 
-#ifndef SOETL_SORT_H
+#ifndef THOR_SORT_H
 #include "sort.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
-// soetl::set
+// thor::set
 template <class Key, class Compare = less<Key> > class set
 {
     typedef red_black_tree<Key, Key, identity<Key>, Compare> tree_type;
@@ -132,7 +132,7 @@ public:
     pair<iterator,iterator> equal_range(const key_type& k) const { return m_tree.equal_range(k); }
 };
 
-// soetl::multiset
+// thor::multiset
 template <class Key, class Compare = less<Key> > class multiset
 {
     typedef red_black_tree<Key, Key, identity<Key>, Compare> tree_type;
@@ -237,77 +237,77 @@ template <class Key, class Compare> void swap(multiset<Key, Compare>& lhs, multi
     lhs.swap(rhs);
 }
 
-} // namespace soetl
+} // namespace thor
 
 // Global operators
 template <class Key, class Compare>
-bool operator == (const soetl::set<Key,Compare>& lhs, const soetl::set<Key,Compare>& rhs)
+bool operator == (const thor::set<Key,Compare>& lhs, const thor::set<Key,Compare>& rhs)
 {
-    return lhs.size() == rhs.size() && soetl::equal(lhs.begin(), lhs.end(), rhs.begin());
+    return lhs.size() == rhs.size() && thor::equal(lhs.begin(), lhs.end(), rhs.begin());
 }
 
 template <class Key, class Compare>
-bool operator < (const soetl::set<Key,Compare>& lhs, const soetl::set<Key,Compare>& rhs)
+bool operator < (const thor::set<Key,Compare>& lhs, const thor::set<Key,Compare>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
 }
 
 template <class Key, class Compare>
-bool operator != (const soetl::set<Key,Compare>& lhs, const soetl::set<Key,Compare>& rhs)
+bool operator != (const thor::set<Key,Compare>& lhs, const thor::set<Key,Compare>& rhs)
 {
     return !(lhs == rhs);
 }
 
 template <class Key, class Compare>
-bool operator > (const soetl::set<Key,Compare>& lhs, const soetl::set<Key,Compare>& rhs)
+bool operator > (const thor::set<Key,Compare>& lhs, const thor::set<Key,Compare>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), soetl::greater<typename soetl::set<Key,Compare>::value_type>());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), thor::greater<typename thor::set<Key,Compare>::value_type>());
 }
 
 template <class Key, class Compare>
-bool operator <= (const soetl::set<Key,Compare>& lhs, const soetl::set<Key,Compare>& rhs)
+bool operator <= (const thor::set<Key,Compare>& lhs, const thor::set<Key,Compare>& rhs)
 {
     return !(lhs > rhs);
 }
 
 template <class Key, class Compare>
-bool operator >= (const soetl::set<Key,Compare>& lhs, const soetl::set<Key,Compare>& rhs)
+bool operator >= (const thor::set<Key,Compare>& lhs, const thor::set<Key,Compare>& rhs)
 {
     return !(lhs < rhs);
 }
 
 template <class Key, class Compare>
-bool operator == (const soetl::multiset<Key,Compare>& lhs, const soetl::multiset<Key,Compare>& rhs)
+bool operator == (const thor::multiset<Key,Compare>& lhs, const thor::multiset<Key,Compare>& rhs)
 {
-    return lhs.size() == rhs.size() && soetl::equal(lhs.begin(), lhs.end(), rhs.begin());
+    return lhs.size() == rhs.size() && thor::equal(lhs.begin(), lhs.end(), rhs.begin());
 }
 
 template <class Key, class Compare>
-bool operator < (const soetl::multiset<Key,Compare>& lhs, const soetl::multiset<Key,Compare>& rhs)
+bool operator < (const thor::multiset<Key,Compare>& lhs, const thor::multiset<Key,Compare>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
 }
 
 template <class Key, class Compare>
-bool operator != (const soetl::multiset<Key,Compare>& lhs, const soetl::multiset<Key,Compare>& rhs)
+bool operator != (const thor::multiset<Key,Compare>& lhs, const thor::multiset<Key,Compare>& rhs)
 {
     return !(lhs == rhs);
 }
 
 template <class Key, class Compare>
-bool operator > (const soetl::multiset<Key,Compare>& lhs, const soetl::multiset<Key,Compare>& rhs)
+bool operator > (const thor::multiset<Key,Compare>& lhs, const thor::multiset<Key,Compare>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), soetl::greater<typename soetl::multiset<Key,Compare>::value_type>());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), thor::greater<typename thor::multiset<Key,Compare>::value_type>());
 }
 
 template <class Key, class Compare>
-bool operator <= (const soetl::multiset<Key,Compare>& lhs, const soetl::multiset<Key,Compare>& rhs)
+bool operator <= (const thor::multiset<Key,Compare>& lhs, const thor::multiset<Key,Compare>& rhs)
 {
     return !(lhs > rhs);
 }
 
 template <class Key, class Compare>
-bool operator >= (const soetl::multiset<Key,Compare>& lhs, const soetl::multiset<Key,Compare>& rhs)
+bool operator >= (const thor::multiset<Key,Compare>& lhs, const thor::multiset<Key,Compare>& rhs)
 {
     return !(lhs < rhs);
 }

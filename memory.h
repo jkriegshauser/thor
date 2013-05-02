@@ -1,23 +1,23 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * memory.h
  *
- * ** SOETL INTERNAL FILE - NOT FOR APPLICATION USE **
+ * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
  *
- * This file defines memory functions required by soetl containers. It is not
- * intended for use outside of SOETL.
+ * This file defines memory functions required by THOR containers. It is not
+ * intended for use outside of THOR.
  */
 
-#ifndef SOETL_MEMORY_H
-#define SOETL_MEMORY_H
+#ifndef THOR_MEMORY_H
+#define THOR_MEMORY_H
 #pragma once
 
-#ifndef SOETL_BASETYPES_H
+#ifndef THOR_BASETYPES_H
 #include "basetypes.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 namespace memory
@@ -25,46 +25,46 @@ namespace memory
 
 // Function that allocates raw memory aligned on the T_ALIGN boundary
 // T_ALIGN must:
-// - be greater than SOETL_GUARANTEED_ALIGNMENT
+// - be greater than THOR_GUARANTEED_ALIGNMENT
 // - be 128 or less
 // - be a power of two
-template <size_type T_ALIGN> inline soetl_byte* align_alloc_raw(size_type size)
+template <size_type T_ALIGN> inline thor_byte* align_alloc_raw(size_type size)
 {
-    SOETL_COMPILETIME_ASSERT(T_ALIGN > SOETL_GUARANTEED_ALIGNMENT, NeedSpecialization);
-    SOETL_COMPILETIME_ASSERT(T_ALIGN <= 128, InvalidAlign);
-    SOETL_COMPILETIME_ASSERT((T_ALIGN & (T_ALIGN - 1)) == 0, NonPowerOf2);
+    THOR_COMPILETIME_ASSERT(T_ALIGN > THOR_GUARANTEED_ALIGNMENT, NeedSpecialization);
+    THOR_COMPILETIME_ASSERT(T_ALIGN <= 128, InvalidAlign);
+    THOR_COMPILETIME_ASSERT((T_ALIGN & (T_ALIGN - 1)) == 0, NonPowerOf2);
 
-    soetl_byte* p = new soetl_byte[size + T_ALIGN];
-    soetl_byte* ret = (soetl_byte*)((((size_type)(p + 1) + (T_ALIGN - 1)) & ~(T_ALIGN - 1)));
-    *(ret - 1) = (soetl_byte)(ret - p);
+    thor_byte* p = new thor_byte[size + T_ALIGN];
+    thor_byte* ret = (thor_byte*)((((size_type)(p + 1) + (T_ALIGN - 1)) & ~(T_ALIGN - 1)));
+    *(ret - 1) = (thor_byte)(ret - p);
     return ret;
 }
 
 // Specialization that uses the default system alignment
-template <> inline soetl_byte* align_alloc_raw<0>(size_type size)
+template <> inline thor_byte* align_alloc_raw<0>(size_type size)
 {
-    soetl_byte* p = new soetl_byte[size];
-    SOETL_DEBUG_ASSERT(((size_type)p & (SOETL_GUARANTEED_ALIGNMENT - 1)) == 0);
+    thor_byte* p = new thor_byte[size];
+    THOR_DEBUG_ASSERT(((size_type)p & (THOR_GUARANTEED_ALIGNMENT - 1)) == 0);
     return p;
 }
 
 // Function that frees raw memory previously allocated with align_alloc_raw().
 // NOTE! The T_ALIGN parameters must match between alloc and free.
-template <size_type T_ALIGN> inline void align_free_raw(soetl_byte* p)
+template <size_type T_ALIGN> inline void align_free_raw(thor_byte* p)
 {
-    SOETL_COMPILETIME_ASSERT(T_ALIGN > SOETL_GUARANTEED_ALIGNMENT, NeedSpecialization);
-    SOETL_COMPILETIME_ASSERT(T_ALIGN < 255, InvalidAlign);
-    SOETL_COMPILETIME_ASSERT((T_ALIGN & (T_ALIGN - 1)) == 0, NonPowerOf2);
+    THOR_COMPILETIME_ASSERT(T_ALIGN > THOR_GUARANTEED_ALIGNMENT, NeedSpecialization);
+    THOR_COMPILETIME_ASSERT(T_ALIGN < 255, InvalidAlign);
+    THOR_COMPILETIME_ASSERT((T_ALIGN & (T_ALIGN - 1)) == 0, NonPowerOf2);
 
     if (p != 0)
     {
-        soetl_byte* del = p - *(p - 1);
+        thor_byte* del = p - *(p - 1);
         delete[] del;
     }
 }
 
 // Specialization that frees memory specifically allocated with align_alloc_raw<0>
-template <> inline void align_free_raw<0>(soetl_byte* p)
+template <> inline void align_free_raw<0>(thor_byte* p)
 {
     delete[] p;
 }
@@ -74,31 +74,31 @@ template <> inline void align_free_raw<0>(soetl_byte* p)
 // which uses the zero specializations of align_alloc_raw and align_free_raw, above.
 template <class T> struct align_selector
 {
-    enum { alignment = SOETL_ALIGN_OF(T) > SOETL_GUARANTEED_ALIGNMENT ? SOETL_ALIGN_OF(T) : 0 };
+    enum { alignment = THOR_ALIGN_OF(T) > THOR_GUARANTEED_ALIGNMENT ? THOR_ALIGN_OF(T) : 0 };
 };
 
 // Returns p at a possibly higher address that aligns with T_ALIGN
-template <size_type T_ALIGN> inline soetl_byte* align_forward(soetl_byte* p)
+template <size_type T_ALIGN> inline thor_byte* align_forward(thor_byte* p)
 {
-    SOETL_COMPILETIME_ASSERT((T_ALIGN & (T_ALIGN-1)) == 0, NotPowerOf2);
-    return (soetl_byte*)(((size_type)p + (T_ALIGN-1)) & ~(T_ALIGN-1));
+    THOR_COMPILETIME_ASSERT((T_ALIGN & (T_ALIGN-1)) == 0, NotPowerOf2);
+    return (thor_byte*)(((size_type)p + (T_ALIGN-1)) & ~(T_ALIGN-1));
 }
 
 // Specialization for zero: does nothing
-template <> inline soetl_byte* align_forward<0>(soetl_byte* p)
+template <> inline thor_byte* align_forward<0>(thor_byte* p)
 {
     return p;
 }
 
 // Returns p at a possibly lower address that aligns with T_ALIGN
-template <size_type T_ALIGN> inline soetl_byte* align_back(soetl_byte* p)
+template <size_type T_ALIGN> inline thor_byte* align_back(thor_byte* p)
 {
-    SOETL_COMPILETIME_ASSERT((T_ALIGN & (T_ALIGN-1)) == 0, NotPowerOf2);
-    return (soetl_byte*)((size_type)p & ~(T_ALIGN-1));
+    THOR_COMPILETIME_ASSERT((T_ALIGN & (T_ALIGN-1)) == 0, NotPowerOf2);
+    return (thor_byte*)((size_type)p & ~(T_ALIGN-1));
 }
 
 // Specialization for zero: does nothing
-template <> inline soetl_byte* align_back<0>(soetl_byte* p)
+template <> inline thor_byte* align_back<0>(thor_byte* p)
 {
     return p;
 }
@@ -114,18 +114,18 @@ public:
 
     inline static void free(T* p)
     {
-        align_free_raw<T_ALIGN>((soetl_byte*)p);
+        align_free_raw<T_ALIGN>((thor_byte*)p);
     }
 
     // Returns true if aligned correctly, false otherwise
     inline static bool is_aligned(T* p)
     {
-        return align_back<T_ALIGN>((soetl_byte*)p) == (soetl_byte*)p;
+        return align_back<T_ALIGN>((thor_byte*)p) == (thor_byte*)p;
     }
 };
 
 } // namespace memory
 
-} // namespace soetl
+} // namespace thor
 
 #endif

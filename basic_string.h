@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * string.h
@@ -14,38 +14,38 @@
  * - works as a holder for literal/external strings
  */
 
-#ifndef SOETL_STRING_H
-#define SOETL_STRING_H
+#ifndef THOR_STRING_H
+#define THOR_STRING_H
 #pragma once
 
-#ifndef SOETL_ITERATOR_H
+#ifndef THOR_ITERATOR_H
 #include "iterator.h"
 #endif
 
-#ifndef SOETL_MEMORY_H
+#ifndef THOR_MEMORY_H
 #include "memory.h"
 #endif
 
-#ifndef SOETL_ATOMIC_INTEGER_H
+#ifndef THOR_ATOMIC_INTEGER_H
 #include "atomic_integer.h"
 #endif
 
-#ifndef SOETL_STRING_UTIL_H
+#ifndef THOR_STRING_UTIL_H
 #include "string_util.h"
 #endif
 
-#ifndef SOETL_SWAP_H
+#ifndef THOR_SWAP_H
 #include "swap.h"
 #endif
 
-#ifndef SOETL_ALGORITHM_H
+#ifndef THOR_ALGORITHM_H
 #include "algorithm.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
-template <typename T, soetl_size_type T_SIZE = 0> class basic_string;
+template <typename T, thor_size_type T_SIZE = 0> class basic_string;
 
 // Specialization for the base vector that does no preallocation.
 template <typename T> class basic_string<T, 0>
@@ -57,8 +57,8 @@ public:
     typedef T&              reference;
     typedef const T*        const_pointer;
     typedef const T&        const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
     // npos
     static const size_type npos = size_type(-1);
@@ -69,9 +69,9 @@ public:
 	// Iterator base class
     struct iterator_base : public iterator_type<random_access_iterator_tag, T>
     {
-        typedef SOETL_TYPENAME basic_string<T>::pointer pointer;
+        typedef THOR_TYPENAME basic_string<T>::pointer pointer;
         pointer element;
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
         const basic_string* owner;
         iterator_base(pointer element_, const basic_string* owner_)
         : element(element_), owner(owner_)
@@ -83,22 +83,22 @@ public:
 #endif
         void verify_owner(const basic_string* owner_)
         {
-            SOETL_UNUSED(owner_);
-            SOETL_DEBUG_ASSERT(owner == owner_);
+            THOR_UNUSED(owner_);
+            THOR_DEBUG_ASSERT(owner == owner_);
         }
         void verify_range(bool allowEnd = false) const
         {
-	        SOETL_UNUSED(allowEnd);
-	        SOETL_DEBUG_ASSERT(element >= owner->elements_ && element < (owner->elements_ + owner->size_ + allowEnd));
+	        THOR_UNUSED(allowEnd);
+	        THOR_DEBUG_ASSERT(element >= owner->elements_ && element < (owner->elements_ + owner->size_ + allowEnd));
         }
         void decr() {                 --element; }  
         void incr() { verify_range(); ++element; }
-        bool operator == (const iterator_base& i) const { SOETL_DEBUG_ASSERT(owner == i.owner); return element == i.element; }
-        bool operator != (const iterator_base& i) const { SOETL_DEBUG_ASSERT(owner == i.owner); return element != i.element; }
-        bool operator <  (const iterator_base& i) const { SOETL_DEBUG_ASSERT(owner == i.owner); return element <  i.element; }
-        bool operator >  (const iterator_base& i) const { SOETL_DEBUG_ASSERT(owner == i.owner); return i.element <  element; }
-        bool operator <= (const iterator_base& i) const { SOETL_DEBUG_ASSERT(owner == i.owner); return !(i.element <  element); }
-        bool operator >= (const iterator_base& i) const { SOETL_DEBUG_ASSERT(owner == i.owner); return !(element <  i.element); }
+        bool operator == (const iterator_base& i) const { THOR_DEBUG_ASSERT(owner == i.owner); return element == i.element; }
+        bool operator != (const iterator_base& i) const { THOR_DEBUG_ASSERT(owner == i.owner); return element != i.element; }
+        bool operator <  (const iterator_base& i) const { THOR_DEBUG_ASSERT(owner == i.owner); return element <  i.element; }
+        bool operator >  (const iterator_base& i) const { THOR_DEBUG_ASSERT(owner == i.owner); return i.element <  element; }
+        bool operator <= (const iterator_base& i) const { THOR_DEBUG_ASSERT(owner == i.owner); return !(i.element <  element); }
+        bool operator >= (const iterator_base& i) const { THOR_DEBUG_ASSERT(owner == i.owner); return !(element <  i.element); }
     };
 
     // Forward iterator template
@@ -123,7 +123,7 @@ public:
         selftype&  operator ++ ()     /* ++iterator */      {                    incr();         return *this; }
         selftype   operator ++ (int)  /* iterator++ */      { selftype n(*this); incr();         return n; }
 
-        difference_type operator - (const selftype& t) const { SOETL_DEBUG_ASSERT(owner == t.owner); return element - t.element; }
+        difference_type operator - (const selftype& t) const { THOR_DEBUG_ASSERT(owner == t.owner); return element - t.element; }
     };
 
     // Reverse iterator template
@@ -148,7 +148,7 @@ public:
         selftype&  operator ++ ()     /* ++iterator */      {                    decr();         return *this; }
         selftype   operator ++ (int)  /* iterator++ */      { selftype n(*this); decr();         return n; }
 
-        difference_type operator - (const selftype& t) const { SOETL_DEBUG_ASSERT(owner == t.owner); return t.element - element; }
+        difference_type operator - (const selftype& t) const { THOR_DEBUG_ASSERT(owner == t.owner); return t.element - element; }
     };
 
     // Iterator definitions
@@ -161,7 +161,7 @@ public:
     enum Format { fmt };
     enum Literal
     {
-        lit_allow_share,    // holds a literal string and will freely share with other soetl::strings
+        lit_allow_share,    // holds a literal string and will freely share with other thor::strings
         lit_copy_on_share   // holds a string owned externally; any attempts to share will result in a copy
     };
 
@@ -358,7 +358,7 @@ protected:
     // Memory allocation must be aligned according to ref_counter's requirements
     typedef atomic_integer<int> ref_counter;
     enum { alignment = memory::align_selector<ref_counter>::alignment };
-    typedef memory::align_alloc<soetl_byte, alignment> align_alloc;
+    typedef memory::align_alloc<thor_byte, alignment> align_alloc;
 
     static pointer empty_string()
     {
@@ -366,14 +366,14 @@ protected:
         return &NUL;
     }
 
-    virtual soetl_byte* alloc(size_type raw_needed, size_type& raw_avail, bool& shareable)
+    virtual thor_byte* alloc(size_type raw_needed, size_type& raw_avail, bool& shareable)
     {
         shareable = true;
         raw_avail = raw_needed;
         return align_alloc::alloc(raw_needed);
     }
 
-    virtual void free(soetl_byte* data)
+    virtual void free(thor_byte* data)
     {
         align_alloc::free(data);
     }
@@ -383,10 +383,10 @@ protected:
         return elements_ + size_;
     }
 
-    soetl_byte* ref_get_mem() const
+    thor_byte* ref_get_mem() const
     {
-        SOETL_DEBUG_ASSERT((capacity_ + 1) > 1); // assert if capacity_ is zero or npos
-        return ((soetl_byte*)elements_) - sizeof(ref_counter);
+        THOR_DEBUG_ASSERT((capacity_ + 1) > 1); // assert if capacity_ is zero or npos
+        return ((thor_byte*)elements_) - sizeof(ref_counter);
     }
 
     ref_counter& ref_get_counter() const
@@ -415,7 +415,7 @@ protected:
         {
             // Actually deleting the string
             ref_get_counter().~atomic_integer();
-            SOETL_DEBUG_INIT_MEM(ref_get_mem(), sizeof(ref_counter) + ((capacity_ + 1) * sizeof(value_type)), 0xdd);
+            THOR_DEBUG_INIT_MEM(ref_get_mem(), sizeof(ref_counter) + ((capacity_ + 1) * sizeof(value_type)), 0xdd);
             free(ref_get_mem());
         }
     }
@@ -447,15 +447,15 @@ protected:
 
     template<make_writeable_options options> void make_writeable_internal(size_type needed)
     {
-        if (SOETL_SUPPRESS_WARNING((options & shrink_copy) == copy_existing) && needed < size_)
+        if (THOR_SUPPRESS_WARNING((options & shrink_copy) == copy_existing) && needed < size_)
         {
             needed = size_;
         }
 
-        if (!SOETL_SUPPRESS_WARNING(options & exact) && (capacity_ + 1) > 1)
+        if (!THOR_SUPPRESS_WARNING(options & exact) && (capacity_ + 1) > 1)
         {
             // exponential growth
-            needed = soetl::_max(needed, capacity_ + (capacity_ >> 1));
+            needed = thor::_max(needed, capacity_ + (capacity_ >> 1));
             // round to multiple of 16 bytes
             needed = (needed + 15) & ~0xF;
         }
@@ -464,19 +464,19 @@ protected:
         bool shareable;
         size_type raw_avail;
         size_type raw_needed = ((needed + 1) * sizeof(value_type)) + sizeof(ref_counter);
-        soetl_byte* data = alloc(raw_needed, raw_avail, shareable);
-        SOETL_DEBUG_INIT_MEM(data, raw_avail, 0xbb);
+        thor_byte* data = alloc(raw_needed, raw_avail, shareable);
+        THOR_DEBUG_INIT_MEM(data, raw_avail, 0xbb);
         new (data) ref_counter(shareable ? 1 : 0);
         pointer new_string = (pointer)(data + sizeof(ref_counter));
         size_type new_capacity = ((raw_avail - sizeof(ref_counter)) / sizeof(value_type)) - 1;
         size_type new_size = size_;
 
         // Copy old string to new
-        if (SOETL_SUPPRESS_WARNING(options & copy_existing))
+        if (THOR_SUPPRESS_WARNING(options & copy_existing))
         {
-            if (SOETL_SUPPRESS_WARNING(options & allow_shrink))
+            if (THOR_SUPPRESS_WARNING(options & allow_shrink))
             {
-                const size_type copy_len = soetl::_min(needed, size_);
+                const size_type copy_len = thor::_min(needed, size_);
                 typetraits<T>::copy(new_string, elements_, copy_len);
                 new_string[copy_len] = T(0);
             }
@@ -594,7 +594,7 @@ template<typename T> basic_string<T>::basic_string(Literal lit, const_pointer s,
 {
     // This is a literal string; we can't insert a NUL character at len, so the length
     // must match.
-    SOETL_DEBUG_ASSERT(len == string_length(s));
+    THOR_DEBUG_ASSERT(len == string_length(s));
 }
 
 
@@ -686,53 +686,53 @@ template<typename T> void basic_string<T>::reduce(size_type n)
 
 template<typename T> typename basic_string<T>::reference basic_string<T>::operator [] (size_type index)
 {
-    SOETL_DEBUG_ASSERT(index < size_); // Don't allow NUL
+    THOR_DEBUG_ASSERT(index < size_); // Don't allow NUL
     make_writeable<copy_existing>(size_);
     return elements_[index];
 }
 
 template<typename T> typename basic_string<T>::const_reference basic_string<T>::operator [] (size_type index) const
 {
-    SOETL_DEBUG_ASSERT(index <= size_);
+    THOR_DEBUG_ASSERT(index <= size_);
     return elements_[index];
 }
 
 template<typename T> typename basic_string<T>::reference basic_string<T>::at(size_type index)
 {
-    SOETL_DEBUG_ASSERT(index < size_); // Don't allow NUL
+    THOR_DEBUG_ASSERT(index < size_); // Don't allow NUL
     make_writeable<copy_existing>(size_);
     return elements_[index];
 }
 
 template<typename T> typename basic_string<T>::const_reference basic_string<T>::at(size_type index) const
 {
-    SOETL_DEBUG_ASSERT(index <= size_);
+    THOR_DEBUG_ASSERT(index <= size_);
     return elements_[index];
 }
 
 template<typename T> typename basic_string<T>::reference basic_string<T>::front()
 {
-    SOETL_DEBUG_ASSERT(!empty());
+    THOR_DEBUG_ASSERT(!empty());
     make_writeable<copy_existing>(size_);
     return elements_[0];
 }
 
 template<typename T> typename basic_string<T>::const_reference basic_string<T>::front() const
 {
-    SOETL_DEBUG_ASSERT(!empty());
+    THOR_DEBUG_ASSERT(!empty());
     return elements_[0];
 }
 
 template<typename T> typename basic_string<T>::reference basic_string<T>::back()
 {
-    SOETL_DEBUG_ASSERT(!empty());
+    THOR_DEBUG_ASSERT(!empty());
     make_writeable<copy_existing>(size_);
     return elements_[size_ - 1];
 }
 
 template<typename T> typename basic_string<T>::const_reference basic_string<T>::back() const
 {
-    SOETL_DEBUG_ASSERT(!empty());
+    THOR_DEBUG_ASSERT(!empty());
     return elements_[size_ - 1];
 }
 
@@ -810,7 +810,7 @@ template<typename T> basic_string<T>& basic_string<T>::append(const basic_string
     }
     else
     {
-        SOETL_DEBUG_ASSERT(str.size_ >= pos);
+        THOR_DEBUG_ASSERT(str.size_ >= pos);
         const size_type max_len = str.size_ - pos;
         if (len > max_len) len = max_len;
 
@@ -871,14 +871,14 @@ template<typename T> template<class InputIterator> basic_string<T>& basic_string
     else
     {
         difference_type len = distance(first, last);
-        SOETL_DEBUG_ASSERT(len >= 0);
+        THOR_DEBUG_ASSERT(len >= 0);
         if (len > 0)
         {
             make_writeable<copy_existing>(size_ + len);
             pointer p = end_ptr();
             do
             {
-                SOETL_DEBUG_ASSERT(p < &elements_[size_ + len]);
+                THOR_DEBUG_ASSERT(p < &elements_[size_ + len]);
                 *p++ = *first++;
             } while (first != last);
             size_ += len;
@@ -899,7 +899,7 @@ template<typename T> typename basic_string<T>::value_type& basic_string<T>::push
 template<typename T> typename basic_string<T>::value_type& basic_string<T>::push_back()
 {
     make_writeable<copy_existing>(size_ + 1);
-    SOETL_DEBUG_ASSERT(*end_ptr() == T(0));
+    THOR_DEBUG_ASSERT(*end_ptr() == T(0));
     elements_[++size_] = T(0);
     return back();
 }
@@ -920,9 +920,9 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::append
     {
         make_writeable<copy_existing>(size_ + len);
         const size_type written = string_format_v(elements_ + size_, len + 1, s, va);
-        SOETL_DEBUG_ASSERT(written == len); SOETL_UNUSED(written);
+        THOR_DEBUG_ASSERT(written == len); THOR_UNUSED(written);
         size_ += len;
-        SOETL_DEBUG_ASSERT(*end_ptr() == T(0));
+        THOR_DEBUG_ASSERT(*end_ptr() == T(0));
     }
     return len;
 }
@@ -960,7 +960,7 @@ template<typename T> basic_string<T>& basic_string<T>::assign(const basic_string
             make_writeable<exact>(str.size_);
             size_ = str.size_;
             typetraits<T>::copy(elements_, str.elements_, size_ + 1);
-            SOETL_DEBUG_ASSERT(*end_ptr() == T(0));
+            THOR_DEBUG_ASSERT(*end_ptr() == T(0));
         }
     }
     return *this;
@@ -974,7 +974,7 @@ template<typename T> basic_string<T>& basic_string<T>::assign(const basic_string
     }
     else
     {
-        SOETL_DEBUG_ASSERT(pos <= str.size_);
+        THOR_DEBUG_ASSERT(pos <= str.size_);
         const size_type max_len = str.size_ - pos;
         if (len > max_len) len = max_len;
 
@@ -1023,7 +1023,7 @@ template<typename T> basic_string<T>& basic_string<T>::assign(size_type len, val
 template<typename T> template<class InputIterator> basic_string<T>& basic_string<T>::assign(InputIterator first, InputIterator last)
 {
     difference_type len = distance(first, last);
-    SOETL_DEBUG_ASSERT(len >= 0);
+    THOR_DEBUG_ASSERT(len >= 0);
     if (len <= 0)
     {
         clear();
@@ -1036,7 +1036,7 @@ template<typename T> template<class InputIterator> basic_string<T>& basic_string
         while (first != last)
         {
             *p++ = *first++;
-            SOETL_DEBUG_ASSERT(p <= end_ptr());
+            THOR_DEBUG_ASSERT(p <= end_ptr());
         }
         *end_ptr() = T(0);
     }
@@ -1065,7 +1065,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::format
         make_writeable<exact>(len);
         size_type actual = string_format_v(elements_, capacity_ + 1, s, va);
         size_ = actual;
-        SOETL_DEBUG_ASSERT(*end_ptr() == T(0));
+        THOR_DEBUG_ASSERT(*end_ptr() == T(0));
         return size_;
     }
 }
@@ -1087,7 +1087,7 @@ template<typename T> basic_string<T>& basic_string<T>::assign(Literal lit, const
     capacity_ = lit == lit_allow_share ? npos : 0;
 
     // This is a literal string; we can't insert a NUL character so size must match given
-    SOETL_DEBUG_ASSERT(size_ == string_length(s));
+    THOR_DEBUG_ASSERT(size_ == string_length(s));
     return *this;
 }
 
@@ -1095,7 +1095,7 @@ template<typename T> basic_string<T>& basic_string<T>::assign(Literal lit, const
 
 template<typename T> basic_string<T>& basic_string<T>::insert(size_type pos, const basic_string& str)
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
     if (!str.empty())
     {
         make_writeable<copy_existing>(size_ + str.size_);
@@ -1108,8 +1108,8 @@ template<typename T> basic_string<T>& basic_string<T>::insert(size_type pos, con
 
 template<typename T> basic_string<T>& basic_string<T>::insert(size_type pos, const basic_string& str, size_type subpos, size_type len = npos)
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
-    SOETL_DEBUG_ASSERT(subpos <= str.size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(subpos <= str.size_);
     
     const size_type max_sublen = str.size_ - subpos;
     if (len > max_sublen) len = max_sublen;
@@ -1131,7 +1131,7 @@ template<typename T> basic_string<T>& basic_string<T>::insert(size_type pos, con
 
 template<typename T> basic_string<T>& basic_string<T>::insert(size_type pos, const_pointer s, size_type len)
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
 
     if (len != 0)
     {
@@ -1145,7 +1145,7 @@ template<typename T> basic_string<T>& basic_string<T>::insert(size_type pos, con
 
 template<typename T> basic_string<T>& basic_string<T>::insert(size_type pos, size_type len, value_type fill)
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
 
     if (len != 0)
     {
@@ -1178,7 +1178,7 @@ template<typename T> template<class InputIterator> void basic_string<T>::insert(
     pos.verify_owner(this);
     pos.verify_range(true);
     difference_type len = distance(first, last);
-    SOETL_DEBUG_ASSERT(len >= 0);
+    THOR_DEBUG_ASSERT(len >= 0);
     if (len > 0)
     {
         const size_type index = pos.element - elements_;
@@ -1188,7 +1188,7 @@ template<typename T> template<class InputIterator> void basic_string<T>::insert(
         pointer p = elements_ + index;
         do
         {
-            SOETL_DEBUG_ASSERT(p >= (elements_ + index) && p < (elements_ + index + len));
+            THOR_DEBUG_ASSERT(p >= (elements_ + index) && p < (elements_ + index + len));
             *p++ = *first++;
         } while (first != last);
         *end_ptr() = T(0);
@@ -1226,8 +1226,8 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::insert
         value_type c = elements_[pos + len]; // Have to save and restore this character because string_format_v will NUL-terminate
         const size_type actual = string_format_v(elements_ + pos, len + 1, s, va);
         elements_[pos + len] = c;
-        SOETL_DEBUG_ASSERT(actual == len);
-        SOETL_DEBUG_ASSERT(*end_ptr() == T(0));
+        THOR_DEBUG_ASSERT(actual == len);
+        THOR_DEBUG_ASSERT(*end_ptr() == T(0));
         return actual;
     }
     return 0;
@@ -1244,7 +1244,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::insert
 
 template<typename T> basic_string<T>& basic_string<T>::erase(size_type pos = 0, size_type len = npos)
 {
-    SOETL_DEBUG_ASSERT(pos < size_);
+    THOR_DEBUG_ASSERT(pos < size_);
     const size_type max_len = size_ - pos;
     if (len > max_len) len = max_len;
 
@@ -1277,7 +1277,7 @@ template<typename T> typename basic_string<T>::iterator basic_string<T>::erase(i
     
     const size_type pos = first.element - elements_;
     const difference_type len = distance(first, last);
-    SOETL_DEBUG_ASSERT(len >= 0);
+    THOR_DEBUG_ASSERT(len >= 0);
     erase(pos, (size_type)len);
 
     return iterator(elements_ + pos, this);
@@ -1285,7 +1285,7 @@ template<typename T> typename basic_string<T>::iterator basic_string<T>::erase(i
 
 template<typename T> typename basic_string<T>::value_type basic_string<T>::pop_back()
 {
-    SOETL_DEBUG_ASSERT(!empty());
+    THOR_DEBUG_ASSERT(!empty());
     value_type c = back();
     make_writeable<shrink_copy>(size_ - 1);
     elements_[--size_] = T(0);
@@ -1311,8 +1311,8 @@ template<typename T> basic_string<T>& basic_string<T>::replace(iterator pos1, it
 
 template<typename T> basic_string<T>& basic_string<T>::replace(size_type pos, size_type len, const basic_string& str, size_type subpos, size_type sublen = npos)
 {
-    SOETL_DEBUG_ASSERT(pos + len <= size_);
-    SOETL_DEBUG_ASSERT(subpos <= str.size_);
+    THOR_DEBUG_ASSERT(pos + len <= size_);
+    THOR_DEBUG_ASSERT(subpos <= str.size_);
     const size_type max_sublen = str.size_ - subpos;
     if (sublen > max_sublen) sublen = max_sublen;
 
@@ -1321,7 +1321,7 @@ template<typename T> basic_string<T>& basic_string<T>::replace(size_type pos, si
 
 template<typename T> basic_string<T>& basic_string<T>::replace(size_type pos, size_type len, const_pointer s)
 {
-    SOELT_DEBUG_ASSERT(pos + len <= size_);
+    THOR_DEBUG_ASSERT(pos + len <= size_);
     return replace(pos, len, s, string_length(s));
 }
 
@@ -1337,7 +1337,7 @@ template<typename T> basic_string<T>& basic_string<T>::replace(iterator pos1, it
 
 template<typename T> basic_string<T>& basic_string<T>::replace(size_type pos, size_type len, const_pointer s, size_type n)
 {
-    SOETL_DEBUG_ASSERT(pos + len <= size_);
+    THOR_DEBUG_ASSERT(pos + len <= size_);
     if (len < n)
     {
         // Growing
@@ -1376,7 +1376,7 @@ template<typename T> basic_string<T>& basic_string<T>::replace(iterator pos1, it
 
 template<typename T> basic_string<T>& basic_string<T>::replace(size_type pos, size_type len, size_type fill_len, value_type fill)
 {
-    SOETL_DEBUG_ASSERT(pos + len <= size_);
+    THOR_DEBUG_ASSERT(pos + len <= size_);
     if (len < fill_len)
     {
         // Growing
@@ -1433,7 +1433,7 @@ template<typename T> template<class InputIterator> basic_string<T>& basic_string
         pointer p = elements_ + pos;
         while (first != last)
         {
-            SOETL_DEBUG_ASSERT(p >= elements_ && p < end_ptr());
+            THOR_DEBUG_ASSERT(p >= elements_ && p < end_ptr());
             *p++ = *first++;
         }
     }
@@ -1447,7 +1447,7 @@ template<typename T> template<class InputIterator> basic_string<T>& basic_string
         pointer p = elements_ + pos;
         while (first != last)
         {
-            SOETL_DEBUG_ASSERT(p >= elements_ && p < end_ptr());
+            THOR_DEBUG_ASSERT(p >= elements_ && p < end_ptr());
             *p++ = *first++;
         }
     }
@@ -1458,7 +1458,7 @@ template<typename T> template<class InputIterator> basic_string<T>& basic_string
         pointer p = elements_ + pos;
         while (first != last)
         {
-            SOETL_DEBUG_ASSERT(p >= elements_ && p < end_ptr());
+            THOR_DEBUG_ASSERT(p >= elements_ && p < end_ptr());
             *p++ = *first++;
         }
     }
@@ -1490,9 +1490,9 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::replac
 
 template<typename T> typename basic_string<T>::size_type basic_string<T>::replace_format_v(size_type pos, size_type len, const_pointer s, va_list va)
 {
-    SOETL_DEBUG_ASSERT(pos + len <= size_);
+    THOR_DEBUG_ASSERT(pos + len <= size_);
     const size_type count = string_format_count_v(s, va);
-    SOETL_DEBUG_ASSERT(count != npos);
+    THOR_DEBUG_ASSERT(count != npos);
     if (len < count)
     {
         // Growing
@@ -1501,7 +1501,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::replac
         typetraits<T>::copy_overlap(elements_ + pos + count, elements_ + pos + len, (size_ - (pos + len)) + 1);
         value_type c = elements_[pos + count]; // string_format_v overwrites with NUL
         const size_type actual = string_format_v(elements_ + pos, count + 1, s, va);
-        SOETL_UNUSED(actual); SOETL_DEBUG_ASSERT(actual == count);
+        THOR_UNUSED(actual); THOR_DEBUG_ASSERT(actual == count);
         elements_[pos + count] = c;
         size_ += growth;
     }
@@ -1512,7 +1512,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::replac
         typetraits<T>::copy_overlap(elements_ + pos + count, elements_ + pos + len, (size_ - (pos + len)) + 1);
         value_type c = elements_[pos + count]; // string_format_v overwrites with NUL
         const size_type actual = string_format_v(elements_ + pos, count + 1, s, va);
-        SOETL_UNUSED(actual); SOETL_DEBUG_ASSERT(actual == count);
+        THOR_UNUSED(actual); THOR_DEBUG_ASSERT(actual == count);
         elements_[pos + count] = c;
         size_ -= shrink;
     }
@@ -1522,7 +1522,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::replac
         make_writeable<exact_copy>(size_);
         value_type c = elements_[pos + count]; // string_format_v overwrites with NUL
         const size_type actual = string_format_v(elements_ + pos, count + 1, s, va);
-        SOETL_UNUSED(actual); SOETL_DEBUG_ASSERT(actual == count);
+        THOR_UNUSED(actual); THOR_DEBUG_ASSERT(actual == count);
         elements_[pos + count] = c;
     }
     return count;
@@ -1545,9 +1545,9 @@ template<typename T> void basic_string<T>::swap(basic_string<T>& rhs)
     if ((is_shareable() || capacity_ == npos) && (rhs.is_shareable() || capacity_ == npos))
     {
         // Easy swap.
-        soetl::swap(elements_, rhs.elements_);
-        soetl::swap(size_,     rhs.size_);
-        soetl::swap(capacity_, rhs.capacity_);
+        thor::swap(elements_, rhs.elements_);
+        thor::swap(size_,     rhs.size_);
+        thor::swap(capacity_, rhs.capacity_);
     }
     else
     {
@@ -1559,7 +1559,7 @@ template<typename T> void basic_string<T>::swap(basic_string<T>& rhs)
 
 template<typename T> typename basic_string<T>::size_type basic_string<T>::copy(pointer out, size_type n, size_type pos = 0) const
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
     const size_type max_len = size_ - pos;
     if (n > max_len) n = max_len;
     typetraits<T>::copy(out, elements_ + pos, n);
@@ -1568,7 +1568,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::copy(p
 
 template<typename T> basic_string<T> basic_string<T>::substr(size_type pos = 0, size_type len = npos) const
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
     const size_type max_len = size_ - pos;
     return basic_string(elements_ + pos, len > max_len ? max_len : len);
 }
@@ -1588,7 +1588,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::find(c
 
 template<typename T> typename basic_string<T>::size_type basic_string<T>::find(const_pointer s, size_type pos, size_type len) const
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
     if (pos > size_) pos = size_;
     const_pointer last = elements_ + (size_ - len);
     const_pointer p = elements_ + pos;
@@ -1605,7 +1605,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::find(c
 
 template<typename T> typename basic_string<T>::size_type basic_string<T>::find(value_type c, size_type pos) const
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
     if (pos > size_) pos = size_;
     const_pointer p = elements_ + pos;
     while (p < end_ptr())
@@ -1671,7 +1671,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::find_i
 
 template<typename T> typename basic_string<T>::size_type basic_string<T>::find_i(const_pointer s, size_type pos, size_type len) const
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
     if (pos > size_) pos = size_;
     const_pointer last = elements_ + (size_ - len);
     const_pointer p = elements_ + pos;
@@ -1688,7 +1688,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::find_i
 
 template<typename T> typename basic_string<T>::size_type basic_string<T>::find_i(value_type c, size_type pos) const
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
     const_pointer p = elements_ + pos;
     c = (value_type)towlower(c);
     while (p != end_ptr())
@@ -1755,7 +1755,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::find_f
 
 template<typename T> typename basic_string<T>::size_type basic_string<T>::find_first_of(const_pointer s, size_type pos, size_type len) const
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
     const_pointer s_end = s + len;
     const_pointer p = elements_ + pos;
     while (p != end_ptr())
@@ -1823,7 +1823,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::find_f
 
 template<typename T> typename basic_string<T>::size_type basic_string<T>::find_first_not_of(const_pointer s, size_type pos, size_type len) const
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
     const_pointer s_end = s + len;
     const_pointer p = elements_ + pos;
     while (p < end_ptr())
@@ -1841,7 +1841,7 @@ template<typename T> typename basic_string<T>::size_type basic_string<T>::find_f
 
 template<typename T> typename basic_string<T>::size_type basic_string<T>::find_first_not_of(value_type c, size_type pos) const
 {
-    SOETL_DEBUG_ASSERT(pos <= size);
+    THOR_DEBUG_ASSERT(pos <= size);
     const_pointer p = elements_ + pos;
     while (p < end_ptr())
     {
@@ -1905,7 +1905,7 @@ template<typename T> int basic_string<T>::compare(size_type pos, size_type len, 
 
 template<typename T> int basic_string<T>::compare(size_type pos, size_type len, const basic_string& str, size_type subpos, size_type sublen) const
 {
-    SOETL_DEBUG_ASSERT(subpos <= str.size_);
+    THOR_DEBUG_ASSERT(subpos <= str.size_);
     const size_type max_sublen = str.size_ - subpos;
     return compare(pos, len, str.elements_ + subpos, sublen > max_sublen ? max_sublen : sublen);
 }
@@ -1922,7 +1922,7 @@ template<typename T> int basic_string<T>::compare(size_type pos, size_type len, 
 
 template<typename T> int basic_string<T>::compare(size_type pos, size_type len, const_pointer s, size_type n) const
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
     const size_type max_len = size_ - pos;
     if (len > max_len) len = max_len;
 
@@ -1947,7 +1947,7 @@ template<typename T> int basic_string<T>::compare_i(size_type pos, size_type len
 
 template<typename T> int basic_string<T>::compare_i(size_type pos, size_type len, const basic_string& str, size_type subpos, size_type sublen) const
 {
-    SOETL_DEBUG_ASSERT(subpos <= str.size_);
+    THOR_DEBUG_ASSERT(subpos <= str.size_);
     const size_type max_sublen = str.size_ - subpos;
     return compare_i(pos, len, str.elements_ + subpos, sublen > max_sublen ? max_sublen : sublen);
 }
@@ -1964,7 +1964,7 @@ template<typename T> int basic_string<T>::compare_i(size_type pos, size_type len
 
 template<typename T> int basic_string<T>::compare_i(size_type pos, size_type len, const_pointer s, size_type n) const
 {
-    SOETL_DEBUG_ASSERT(pos <= size_);
+    THOR_DEBUG_ASSERT(pos <= size_);
     const size_type max_len = size_ - pos;
     if (len > max_len) len = max_len;
 
@@ -1979,7 +1979,7 @@ template<typename T> int basic_string<T>::compare_i(size_type pos, size_type len
 
 ///////////////////////////////////////////////////////////////////////////////
 
-template<typename T, soetl_size_type T_SIZE> class basic_string : public basic_string<T, 0>
+template<typename T, thor_size_type T_SIZE> class basic_string : public basic_string<T, 0>
 {
     typedef basic_string<T, 0> baseclass;
 public:
@@ -2015,51 +2015,51 @@ public:
     baseclass     operator +  (value_type c) const;
 
 protected:
-    virtual soetl_byte* alloc(size_type raw_needed, size_type& raw_avail, bool& shareable);
-    virtual void free(soetl_byte* data);
+    virtual thor_byte* alloc(size_type raw_needed, size_type& raw_avail, bool& shareable);
+    virtual void free(thor_byte* data);
 
 private:
     using baseclass::ref_counter;
-    soetl_byte fixed_data_[((T_SIZE + 1) * sizeof(T)) + sizeof(ref_counter)];
+    thor_byte fixed_data_[((T_SIZE + 1) * sizeof(T)) + sizeof(ref_counter)];
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string() : baseclass()
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string() : baseclass()
 {
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(const baseclass& rhs) : baseclass()
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(const baseclass& rhs) : baseclass()
 {
     assign(rhs);
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(const baseclass& rhs, size_type pos, size_type len) : baseclass()
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(const baseclass& rhs, size_type pos, size_type len) : baseclass()
 {
     assign(rhs, pos, len);
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(const_pointer s) : baseclass()
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(const_pointer s) : baseclass()
 {
     assign(s);
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(const_pointer s, size_type len) : baseclass()
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(const_pointer s, size_type len) : baseclass()
 {
     assign(s, len);
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(size_type fill_len, value_type fill) : baseclass()
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(size_type fill_len, value_type fill) : baseclass()
 {
     assign(fill_len, fill);
 }
 
-template<typename T, soetl_size_type T_SIZE> template<class InputIterator> basic_string<T, T_SIZE>::basic_string(InputIterator first, InputIterator last) : baseclass()
+template<typename T, thor_size_type T_SIZE> template<class InputIterator> basic_string<T, T_SIZE>::basic_string(InputIterator first, InputIterator last) : baseclass()
 {
     assign(first, last);
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(typename baseclass::Format, const_pointer s, ...) : baseclass()
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(typename baseclass::Format, const_pointer s, ...) : baseclass()
 {
     va_list va;
     va_start(va, s);
@@ -2067,77 +2067,77 @@ template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::basic_stri
     va_end(va);
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(const_pointer s, va_list va) : baseclass()
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(const_pointer s, va_list va) : baseclass()
 {
     format_v(s, va);
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(typename baseclass::Literal lit, const_pointer s) : baseclass()
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(typename baseclass::Literal lit, const_pointer s) : baseclass()
 {
     assign(lit, s);
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(typename baseclass::Literal lit, const_pointer s, size_type len) : baseclass()
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>::basic_string(typename baseclass::Literal lit, const_pointer s, size_type len) : baseclass()
 {
     assign(lit, s, len);
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>::~basic_string()
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>::~basic_string()
 {
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator = (const baseclass& str)
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator = (const baseclass& str)
 {
     baseclass::operator = (str);
     return *this;
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator = (const_pointer s)
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator = (const_pointer s)
 {
     baseclass::operator = (s);
     return *this;
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator = (value_type c)
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator = (value_type c)
 {
     baseclass::operator = (c);
     return *this;
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator += (const baseclass& str)
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator += (const baseclass& str)
 {
     baseclass::operator += (str);
     return *this;
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator += (const_pointer s)
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator += (const_pointer s)
 {
     baseclass::operator += (s);
     return *this;
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator += (value_type c)
+template<typename T, thor_size_type T_SIZE> basic_string<T, T_SIZE>& basic_string<T, T_SIZE>::operator += (value_type c)
 {
     baseclass::operator += (c);
     return *this;
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, 0> basic_string<T, T_SIZE>::operator + (const baseclass& str) const
+template<typename T, thor_size_type T_SIZE> basic_string<T, 0> basic_string<T, T_SIZE>::operator + (const baseclass& str) const
 {
     return baseclass::operator + (str);
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, 0> basic_string<T, T_SIZE>::operator + (const_pointer s) const
+template<typename T, thor_size_type T_SIZE> basic_string<T, 0> basic_string<T, T_SIZE>::operator + (const_pointer s) const
 {
     return baseclass::operator + (s);
 }
 
-template<typename T, soetl_size_type T_SIZE> basic_string<T, 0> basic_string<T, T_SIZE>::operator + (value_type c) const
+template<typename T, thor_size_type T_SIZE> basic_string<T, 0> basic_string<T, T_SIZE>::operator + (value_type c) const
 {
     return baseclass::operator + (c);
 }
 
-template<typename T, soetl_size_type T_SIZE> soetl_byte* basic_string<T, T_SIZE>::alloc(size_type raw_needed, size_type& raw_avail, bool& shareable)
+template<typename T, thor_size_type T_SIZE> thor_byte* basic_string<T, T_SIZE>::alloc(size_type raw_needed, size_type& raw_avail, bool& shareable)
 {
     if (raw_needed <= sizeof(fixed_data_))
     {
@@ -2148,7 +2148,7 @@ template<typename T, soetl_size_type T_SIZE> soetl_byte* basic_string<T, T_SIZE>
     return baseclass::alloc(raw_needed, raw_avail, shareable);
 }
 
-template<typename T, soetl_size_type T_SIZE> void basic_string<T, T_SIZE>::free(soetl_byte* data)
+template<typename T, thor_size_type T_SIZE> void basic_string<T, T_SIZE>::free(thor_byte* data)
 {
     if (data != fixed_data_)
     {
@@ -2156,25 +2156,25 @@ template<typename T, soetl_size_type T_SIZE> void basic_string<T, T_SIZE>::free(
     }
 }
 
-} // namespace soetl
+} // namespace thor
 
-template<typename T> bool operator == (const soetl::basic_string<T>& lhs, const soetl::basic_string<T>& rhs) { return lhs.compare(rhs) == 0; }
-template<typename T> bool operator == (const T*               lhs, const soetl::basic_string<T>& rhs) { return rhs.compare(lhs) == 0; }
-template<typename T> bool operator == (const soetl::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) == 0; }
-template<typename T> bool operator != (const soetl::basic_string<T>& lhs, const soetl::basic_string<T>& rhs) { return lhs.compare(rhs) != 0; }
-template<typename T> bool operator != (const T*               lhs, const soetl::basic_string<T>& rhs) { return rhs.compare(lhs) != 0; }
-template<typename T> bool operator != (const soetl::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) != 0; }
-template<typename T> bool operator <  (const soetl::basic_string<T>& lhs, const soetl::basic_string<T>& rhs) { return lhs.compare(rhs) < 0; }
-template<typename T> bool operator <  (const T*               lhs, const soetl::basic_string<T>& rhs) { return rhs.compare(lhs) > 0; }
-template<typename T> bool operator <  (const soetl::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) < 0; }
-template<typename T> bool operator <= (const soetl::basic_string<T>& lhs, const soetl::basic_string<T>& rhs) { return lhs.compare(rhs) <= 0; }
-template<typename T> bool operator <= (const T*               lhs, const soetl::basic_string<T>& rhs) { return rhs.compare(lhs) >= 0; }
-template<typename T> bool operator <= (const soetl::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) <= 0; }
-template<typename T> bool operator >  (const soetl::basic_string<T>& lhs, const soetl::basic_string<T>& rhs) { return lhs.compare(rhs) > 0; }
-template<typename T> bool operator >  (const T*               lhs, const soetl::basic_string<T>& rhs) { return rhs.compare(lhs) < 0; }
-template<typename T> bool operator >  (const soetl::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) > 0; }
-template<typename T> bool operator >= (const soetl::basic_string<T>& lhs, const soetl::basic_string<T>& rhs) { return lhs.compare(rhs) >= 0; }
-template<typename T> bool operator >= (const T*               lhs, const soetl::basic_string<T>& rhs) { return rhs.compare(lhs) <= 0; }
-template<typename T> bool operator >= (const soetl::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) >= 0; }
+template<typename T> bool operator == (const thor::basic_string<T>& lhs, const thor::basic_string<T>& rhs) { return lhs.compare(rhs) == 0; }
+template<typename T> bool operator == (const T*               lhs, const thor::basic_string<T>& rhs) { return rhs.compare(lhs) == 0; }
+template<typename T> bool operator == (const thor::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) == 0; }
+template<typename T> bool operator != (const thor::basic_string<T>& lhs, const thor::basic_string<T>& rhs) { return lhs.compare(rhs) != 0; }
+template<typename T> bool operator != (const T*               lhs, const thor::basic_string<T>& rhs) { return rhs.compare(lhs) != 0; }
+template<typename T> bool operator != (const thor::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) != 0; }
+template<typename T> bool operator <  (const thor::basic_string<T>& lhs, const thor::basic_string<T>& rhs) { return lhs.compare(rhs) < 0; }
+template<typename T> bool operator <  (const T*               lhs, const thor::basic_string<T>& rhs) { return rhs.compare(lhs) > 0; }
+template<typename T> bool operator <  (const thor::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) < 0; }
+template<typename T> bool operator <= (const thor::basic_string<T>& lhs, const thor::basic_string<T>& rhs) { return lhs.compare(rhs) <= 0; }
+template<typename T> bool operator <= (const T*               lhs, const thor::basic_string<T>& rhs) { return rhs.compare(lhs) >= 0; }
+template<typename T> bool operator <= (const thor::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) <= 0; }
+template<typename T> bool operator >  (const thor::basic_string<T>& lhs, const thor::basic_string<T>& rhs) { return lhs.compare(rhs) > 0; }
+template<typename T> bool operator >  (const T*               lhs, const thor::basic_string<T>& rhs) { return rhs.compare(lhs) < 0; }
+template<typename T> bool operator >  (const thor::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) > 0; }
+template<typename T> bool operator >= (const thor::basic_string<T>& lhs, const thor::basic_string<T>& rhs) { return lhs.compare(rhs) >= 0; }
+template<typename T> bool operator >= (const T*               lhs, const thor::basic_string<T>& rhs) { return rhs.compare(lhs) <= 0; }
+template<typename T> bool operator >= (const thor::basic_string<T>& lhs, const T*               rhs) { return lhs.compare(rhs) >= 0; }
 
 #endif

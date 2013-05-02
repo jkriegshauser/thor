@@ -16,7 +16,7 @@ template <class T> bool verify_size(const T& t)
 
 template <class T> bool test_deque()
 {
-    typedef soetl::deque<T> deque;
+    typedef thor::deque<T> deque;
 
     deque D;
     EXPECT_TRUE(D.empty());
@@ -38,7 +38,7 @@ template <class T> bool test_deque()
 
     D4.swap(D);
 
-    soetl::swap(D4, D);
+    thor::swap(D4, D);
 
     EXPECT_TRUE(D4[0] == T());
     D4[0] = T();
@@ -158,13 +158,13 @@ TEST(test_deque, test_deque)
     EXPECT_TRUE(test_deque<s>());
     EXPECT_TRUE(test_deque<int>());
 
-    bool b = test_pointer_types<soetl::deque<s*>, NoValidate<soetl::deque<s*> > >();
+    bool b = test_pointer_types<thor::deque<s*>, NoValidate<thor::deque<s*> > >();
     EXPECT_TRUE(b);
 
-    b = test_push_back<soetl::deque<s>, NoValidate<soetl::deque<s> > >(0, 1.f, 2.0, 3, '4');
+    b = test_push_back<thor::deque<s>, NoValidate<thor::deque<s> > >(0, 1.f, 2.0, 3, '4');
     EXPECT_TRUE(b);
-    b = test_push_front<soetl::deque<s>, NoValidate<soetl::deque<s> > >(0, 1.f, 2.0, 3, '4');
+    b = test_push_front<thor::deque<s>, NoValidate<thor::deque<s> > >(0, 1.f, 2.0, 3, '4');
     EXPECT_TRUE(b);
-    b = test_insert<soetl::deque<s>, NoValidate<soetl::deque<s> > >(0, 1.f, 2.0, 3, '4');
+    b = test_insert<thor::deque<s>, NoValidate<thor::deque<s> > >(0, 1.f, 2.0, 3, '4');
     EXPECT_TRUE(b);
 }

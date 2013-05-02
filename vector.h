@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * vector.h
@@ -40,34 +40,34 @@
  *      will allocate from the heap and ignore preallocated space.
  */
 
-#ifndef SOETL_VECTOR_H
-#define SOETL_VECTOR_H
+#ifndef THOR_VECTOR_H
+#define THOR_VECTOR_H
 #pragma once
 
-#ifndef SOETL_ITERATOR_H
+#ifndef THOR_ITERATOR_H
 #include "iterator.h"
 #endif
 
-#ifndef SOETL_ALGORITHM_H
+#ifndef THOR_ALGORITHM_H
 #include "algorithm.h"
 #endif
 
-#ifndef SOETL_FUNCTION_H
+#ifndef THOR_FUNCTION_H
 #include "function.h"
 #endif
 
-#ifndef SOETL_SORT_H
+#ifndef THOR_SORT_H
 #include "sort.h"
 #endif
 
-#ifndef SOETL_MEMORY_H
+#ifndef THOR_MEMORY_H
 #include "memory.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
-template <typename T, soetl_size_type T_PREALLOC = 0> class vector;
+template <typename T, thor_size_type T_PREALLOC = 0> class vector;
 
 // Specialization for the base vector that does no preallocation.
 template <typename T> class vector<T, 0>
@@ -79,15 +79,15 @@ public:
     typedef T& reference;
     typedef const T* const_pointer;
     typedef const T& const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
     // Iterator base class
     struct iterator_base : public iterator_type<random_access_iterator_tag, T>
     {
-        typedef SOETL_TYPENAME vector<T>::pointer pointer;
+        typedef THOR_TYPENAME vector<T>::pointer pointer;
         pointer m_element;
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
         const vector* m_vector;
         iterator_base(pointer p, const vector* v) : m_element(p), m_vector(v) {}
 #else
@@ -95,17 +95,17 @@ public:
 #endif
         void verify_range(bool allowEnd = false) const
         {
-            SOETL_UNUSED(allowEnd);
-            SOETL_DEBUG_ASSERT(m_element >= m_vector->m_elements && m_element < (m_vector->m_elements + m_vector->m_size + allowEnd));
+            THOR_UNUSED(allowEnd);
+            THOR_DEBUG_ASSERT(m_element >= m_vector->m_elements && m_element < (m_vector->m_elements + m_vector->m_size + allowEnd));
         }
         void decr() {                 --m_element; }
         void incr() { verify_range(); ++m_element; }
-        bool operator == (const iterator_base& i) const { SOETL_DEBUG_ASSERT(m_vector == i.m_vector); return m_element == i.m_element; }
-        bool operator != (const iterator_base& i) const { SOETL_DEBUG_ASSERT(m_vector == i.m_vector); return m_element != i.m_element; }
-        bool operator <  (const iterator_base& i) const { SOETL_DEBUG_ASSERT(m_vector == i.m_vector); return m_element <  i.m_element; }
-        bool operator >  (const iterator_base& i) const { SOETL_DEBUG_ASSERT(m_vector == i.m_vector); return i.m_element <  m_element; }
-        bool operator <= (const iterator_base& i) const { SOETL_DEBUG_ASSERT(m_vector == i.m_vector); return !(i.m_element <  m_element); }
-        bool operator >= (const iterator_base& i) const { SOETL_DEBUG_ASSERT(m_vector == i.m_vector); return !(m_element <  i.m_element); }
+        bool operator == (const iterator_base& i) const { THOR_DEBUG_ASSERT(m_vector == i.m_vector); return m_element == i.m_element; }
+        bool operator != (const iterator_base& i) const { THOR_DEBUG_ASSERT(m_vector == i.m_vector); return m_element != i.m_element; }
+        bool operator <  (const iterator_base& i) const { THOR_DEBUG_ASSERT(m_vector == i.m_vector); return m_element <  i.m_element; }
+        bool operator >  (const iterator_base& i) const { THOR_DEBUG_ASSERT(m_vector == i.m_vector); return i.m_element <  m_element; }
+        bool operator <= (const iterator_base& i) const { THOR_DEBUG_ASSERT(m_vector == i.m_vector); return !(i.m_element <  m_element); }
+        bool operator >= (const iterator_base& i) const { THOR_DEBUG_ASSERT(m_vector == i.m_vector); return !(m_element <  i.m_element); }
     };
 
     // Forward iterator template
@@ -131,7 +131,7 @@ public:
         selftype&  operator ++ ()     /* ++iterator */      {                    incr();           return *this; }
         selftype   operator ++ (int)  /* iterator++ */      { selftype n(*this); incr();           return n; }
 
-        difference_type operator - (const selftype& t) const { SOETL_DEBUG_ASSERT(m_vector == t.m_vector); return m_element - t.m_element; }
+        difference_type operator - (const selftype& t) const { THOR_DEBUG_ASSERT(m_vector == t.m_vector); return m_element - t.m_element; }
     };
 
     // Reverse iterator template
@@ -157,7 +157,7 @@ public:
         selftype&  operator ++ ()     /* ++iterator */      {                    decr();           return *this; }
         selftype   operator ++ (int)  /* iterator++ */      { selftype n(*this); decr();           return n; }
 
-        difference_type operator - (const selftype& t) const { SOETL_DEBUG_ASSERT(m_vector == t.m_vector); return t.m_element - m_element; }
+        difference_type operator - (const selftype& t) const { THOR_DEBUG_ASSERT(m_vector == t.m_vector); return t.m_element - m_element; }
     };
 
     typedef fwd_iterator<nonconst_traits<T> > iterator;
@@ -178,7 +178,7 @@ public:
         if (n != 0)
         {
             m_elements = alloc(n, m_capacity);
-            SOETL_ASSERT(m_capacity >= n);
+            THOR_ASSERT(m_capacity >= n);
             m_size = n;
             typetraits<T>::range_construct(m_elements, m_elements + m_size);
         }
@@ -194,7 +194,7 @@ public:
         if (n != 0)
         {
             m_elements = alloc(n, m_capacity);
-            SOETL_ASSERT(m_capacity >= n);
+            THOR_ASSERT(m_capacity >= n);
             m_size = n;
             typetraits<T>::range_construct(m_elements, m_elements + m_size, t);
         }
@@ -310,49 +310,49 @@ public:
     // Accessing elements (always O(1)). NOTE! This will not cause growth of the vector.
     T& operator [] (size_type n)
     {
-        SOETL_ASSERT(m_elements == 0 || n < size());
+        THOR_ASSERT(m_elements == 0 || n < size());
         return m_elements[n];
     }
     
     const T& operator [] (size_type n) const
     {
-        SOETL_ASSERT(m_elements == 0 || n < size());
+        THOR_ASSERT(m_elements == 0 || n < size());
         return m_elements[n];
     }
 
     T& at(size_type n)
     {
-        SOETL_ASSERT(m_elements == 0 || n < size());
+        THOR_ASSERT(m_elements == 0 || n < size());
         return m_elements[n];
     }
     
     const T& at(size_type n) const
     {
-        SOETL_ASSERT(m_elements == 0 || n < size());
+        THOR_ASSERT(m_elements == 0 || n < size());
         return m_elements[n];
     }
 
     T& front()
     {
-        SOETL_ASSERT(m_elements == 0 || !empty());
+        THOR_ASSERT(m_elements == 0 || !empty());
         return m_elements[0];
     }
     
     const T& front() const
     {
-        SOETL_ASSERT(m_elements == 0 || !empty());
+        THOR_ASSERT(m_elements == 0 || !empty());
         return m_elements[0];
     }
     
     T& back()
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         return *(end_ptr() - 1);
     }
     
     const T& back() const
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         return *(end_ptr() - 1);
     }
 
@@ -362,7 +362,7 @@ public:
         if (n > capacity())
         {
             pointer new_elements = alloc(n, m_capacity);
-            SOETL_ASSERT(m_capacity >= n);
+            THOR_ASSERT(m_capacity >= n);
             typetraits<T>::range_move(new_elements, new_elements + m_size, m_elements);
             dealloc(m_elements);
             m_elements = new_elements;
@@ -406,7 +406,7 @@ public:
 
     void pop_back()
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         if (!empty())
         {
             typetraits<T>::destruct(&m_elements[--m_size]);
@@ -415,7 +415,7 @@ public:
 
     void pop_back_delete()
     {
-        SOETL_ASSERT(!empty());
+        THOR_ASSERT(!empty());
         if (!empty())
         {
             --m_size;
@@ -511,8 +511,8 @@ public:
     {
         verify_iterator(pos);
         pos.verify_range(true);
-        difference_type new_elements = soetl::distance(first, last);
-        SOETL_ASSERT(new_elements >= 0);
+        difference_type new_elements = thor::distance(first, last);
+        THOR_ASSERT(new_elements >= 0);
         if (m_size + new_elements > m_capacity)
         {
             ptrdiff_t index = pos.m_element - m_elements;
@@ -568,7 +568,7 @@ public:
         first.verify_range(true);
         verify_iterator(last);
         last.verify_range(true);
-        SOETL_ASSERT(first.m_element <= last.m_element);
+        THOR_ASSERT(first.m_element <= last.m_element);
 
         if(first.m_element < last.m_element)
         {
@@ -692,8 +692,8 @@ public:
     // Removes an object by swapping with the last element and popping the last element.
     void swap_and_pop(size_type n)
     {
-        SOETL_DEBUG_ASSERT(n < size());
-        soetl::swap(back(), m_elements[n]);
+        THOR_DEBUG_ASSERT(n < size());
+        thor::swap(back(), m_elements[n]);
         pop_back();
     }
 
@@ -724,7 +724,7 @@ protected:
     // Grows exponentially by max(capacity + n, capacity + 1/2 capacity)
     void growby(size_type n)
     {
-        size_type new_capacity = soetl::_max(m_capacity + n, m_capacity + (m_capacity >> 1));
+        size_type new_capacity = thor::_max(m_capacity + n, m_capacity + (m_capacity >> 1));
         pointer new_elements = alloc(new_capacity, m_capacity);
         typetraits<T>::range_move(new_elements, new_elements + m_size, m_elements);
         dealloc(m_elements);
@@ -780,26 +780,26 @@ protected:
 
     void internal_swap(vector& V)
     {
-        SOETL_DEBUG_ASSERT(can_swap() && V.can_swap());
-        soetl::swap(m_elements, V.m_elements);
-        soetl::swap(m_size,     V.m_size    );
-        soetl::swap(m_capacity, V.m_capacity);
+        THOR_DEBUG_ASSERT(can_swap() && V.can_swap());
+        thor::swap(m_elements, V.m_elements);
+        thor::swap(m_size,     V.m_size    );
+        thor::swap(m_capacity, V.m_capacity);
     }
 
     void make_swappable()
     {
-        SOETL_DEBUG_ASSERT(!can_swap());
+        THOR_DEBUG_ASSERT(!can_swap());
         vector<T,0> v(*this);
         typetraits<T>::range_destruct(m_elements, end_ptr());
         dealloc(m_elements);
         m_elements = 0;
         m_size = m_capacity = 0;
-        SOETL_DEBUG_ASSERT(can_swap());
+        THOR_DEBUG_ASSERT(can_swap());
         internal_swap(v);
-        SOETL_DEBUG_ASSERT(can_swap());
+        THOR_DEBUG_ASSERT(can_swap());
     }
 
-    void verify_iterator(const iterator_base& i) const { SOETL_DEBUG_ASSERT(i.m_vector == this); }
+    void verify_iterator(const iterator_base& i) const { THOR_DEBUG_ASSERT(i.m_vector == this); }
 };
 
 // The vector class that allows preallocation. Inherits from the base vector class
@@ -883,7 +883,7 @@ protected:
     }
 
 private:
-    soetl_byte m_prealloc[T_PREALLOC * sizeof(T) + baseclass::alignment];
+    thor_byte m_prealloc[T_PREALLOC * sizeof(T) + baseclass::alignment];
 
     bool is_using_prealloc(pointer p) const
     {
@@ -902,35 +902,35 @@ template <class T, size_type U, size_type V> void swap(vector<T, U>& lhs, vector
     lhs.swap(rhs);
 }
 
-} // namespace soetl
+} // namespace thor
 
 // Global comparator functions
-template <class T, class U> bool operator == (const soetl::vector<T,0>& v1, const soetl::vector<U,0>& v2)
+template <class T, class U> bool operator == (const thor::vector<T,0>& v1, const thor::vector<U,0>& v2)
 {
-    return v1.size() == v2.size() && soetl::equal(v1.begin(), v1.end(), v2.begin());
+    return v1.size() == v2.size() && thor::equal(v1.begin(), v1.end(), v2.begin());
 }
 
-template <class T, class U> bool operator != (const soetl::vector<T,0>& v1, const soetl::vector<U,0>& v2)
+template <class T, class U> bool operator != (const thor::vector<T,0>& v1, const thor::vector<U,0>& v2)
 {
     return !(v1 == v2);
 }
 
-template <class T, class U> bool operator < (const soetl::vector<T,0>& v1, const soetl::vector<U,0>& v2)
+template <class T, class U> bool operator < (const thor::vector<T,0>& v1, const thor::vector<U,0>& v2)
 {
-    return soetl::lexicographical_compare(v1.begin(), v1.end(), v2.begin(), v2.end());
+    return thor::lexicographical_compare(v1.begin(), v1.end(), v2.begin(), v2.end());
 }
 
-template <class T, class U> bool operator > (const soetl::vector<T,0>& v1, const soetl::vector<U,0>& v2)
+template <class T, class U> bool operator > (const thor::vector<T,0>& v1, const thor::vector<U,0>& v2)
 {
-    return soetl::lexicographical_compare(v1.begin(), v1.end(), v2.begin(), v2.end(), soetl::greater<T>());
+    return thor::lexicographical_compare(v1.begin(), v1.end(), v2.begin(), v2.end(), thor::greater<T>());
 }
 
-template <class T, class U> bool operator <= (const soetl::vector<T,0>& v1, const soetl::vector<U,0>& v2)
+template <class T, class U> bool operator <= (const thor::vector<T,0>& v1, const thor::vector<U,0>& v2)
 {
     return !(v1 > v2);
 }
 
-template <class T, class U> bool operator >= (const soetl::vector<T,0>& v1, const soetl::vector<U,0>& v2)
+template <class T, class U> bool operator >= (const thor::vector<T,0>& v1, const thor::vector<U,0>& v2)
 {
     return !(v1 < v2);
 }

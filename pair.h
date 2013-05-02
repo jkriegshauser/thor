@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * pair.h
@@ -10,15 +10,15 @@
  * - make_pair() that default-constructs the second object
  */
 
-#ifndef SOETL_PAIR_H
-#define SOETL_PAIR_H
+#ifndef THOR_PAIR_H
+#define THOR_PAIR_H
 #pragma once
 
-#ifndef SOETL_BASETYPES_H
+#ifndef THOR_BASETYPES_H
 #include "basetypes.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 template <class T1, class T2>
@@ -61,17 +61,17 @@ template <class T1, class T2> pair<T1,T2> make_pair(const T1& x, const T2& y)
     return pair<T1,T2>(x,y);
 }
 
-}; // namespace soetl
+}; // namespace thor
 
 // Global operators
 template <typename T1, typename T2>
-bool operator == (const soetl::pair<T1,T2>& lhs, const soetl::pair<T1,T2>& rhs)
+bool operator == (const thor::pair<T1,T2>& lhs, const thor::pair<T1,T2>& rhs)
 {
     return lhs.first == rhs.first && lhs.second == rhs.second;
 }
 
 template <typename T1, typename T2>
-bool operator < (const soetl::pair<T1,T2>& lhs, const soetl::pair<T1,T2>& rhs)
+bool operator < (const thor::pair<T1,T2>& lhs, const thor::pair<T1,T2>& rhs)
 {
     if (lhs.first < rhs.first)
     {
@@ -85,7 +85,7 @@ bool operator < (const soetl::pair<T1,T2>& lhs, const soetl::pair<T1,T2>& rhs)
 }
 
 template <typename T1, typename T2>
-bool operator > (const soetl::pair<T1, T2>& lhs, const soetl::pair<T1, T2>& rhs)
+bool operator > (const thor::pair<T1, T2>& lhs, const thor::pair<T1, T2>& rhs)
 {
     if (rhs.first < lhs.first)
     {

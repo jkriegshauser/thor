@@ -1,39 +1,39 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * embedded_hash_multimap.h
  *
- * ** SOETL INTERNAL FILE - NOT FOR APPLICATION USE **
+ * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
  *
  * This file defines a dynamic hashtable to be used as a base for hashtable-type containers
  *
  * NOTE: Do not use hashtable directly.  Instead use one of the following implementations: hash_map, hash_multimap, hash_set, hash_multiset
  */
 
-#ifndef SOETL_EMBEDDED_HASH_MULTIMAP_H
-#define SOETL_EMBEDDED_HASH_MULTIMAP_H
+#ifndef THOR_EMBEDDED_HASH_MULTIMAP_H
+#define THOR_EMBEDDED_HASH_MULTIMAP_H
 
-#ifndef SOETL_VECTOR_H
+#ifndef THOR_VECTOR_H
 #include "vector.h"
 #endif
 
-#ifndef SOETL_MEMORY_H
+#ifndef THOR_MEMORY_H
 #include "memory.h"
 #endif
 
-#ifndef SOETL_ITERATOR_H
+#ifndef THOR_ITERATOR_H
 #include "iterator.h"
 #endif
 
-#ifndef SOETL_PAIR_H
+#ifndef THOR_PAIR_H
 #include "pair.h"
 #endif
 
-#ifndef SOETL_HASH_FUNCS_H
+#ifndef THOR_HASH_FUNCS_H
 #include "hash_funcs.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 //
@@ -57,11 +57,11 @@ public:
     typedef Key key_type;
 
     embedded_hash_multimap_link()
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
     : keydebug(key())
 #endif
     {
-        SOETL_COMPILETIME_ASSERT(SOETL_OFFSET_OF(embedded_hash_multimap_link, listnext) == 0, InvalidAssumption);
+        THOR_COMPILETIME_ASSERT(THOR_OFFSET_OF(embedded_hash_multimap_link, listnext) == 0, InvalidAssumption);
         clear(false);
     }
     ~embedded_hash_multimap_link() { verify_free(); }
@@ -84,8 +84,8 @@ protected:
 
     void verify_free() const
     {
-        SOETL_ASSERT(!is_contained());
-        SOETL_DEBUG_ASSERT(owner == 0);
+        THOR_ASSERT(!is_contained());
+        THOR_DEBUG_ASSERT(owner == 0);
     }
 
     void clear(bool destroy = true)
@@ -98,21 +98,21 @@ protected:
         hashval = 0;
         listnext = listprev = hashnext = hashprev = 0;
         set_owner(0);
-        SOETL_DEBUG_INIT_MEM(keybuf, sizeof(keybuf), 0);
+        THOR_DEBUG_INIT_MEM(keybuf, sizeof(keybuf), 0);
     }
 
     // The key is implemented as a buffer so that it is not constructed until necessary
-    soetl_byte keybuf[sizeof(Key) + alignment];
-    soetl_size_type hashval;
+    thor_byte keybuf[sizeof(Key) + alignment];
+    thor_size_type hashval;
 
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
     const Key& keydebug;
     void* owner;
     void set_owner(void* o) { owner = o; }
     void verify_owner(void* o) const
     {
-        SOETL_DEBUG_ASSERT(owner == o);
-        SOETL_DEBUG_ASSERT(is_contained());
+        THOR_DEBUG_ASSERT(owner == o);
+        THOR_DEBUG_ASSERT(is_contained());
     }
 #else
     void set_owner(void*) {}
@@ -136,8 +136,8 @@ public:
     typedef const value_type* const_pointer;
     typedef value_type& reference;
     typedef const value_type& const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
     typedef embedded_hash_multimap_link<Key, T> link_type;
 
@@ -149,18 +149,18 @@ public:
             mode_list,
             mode_hash,
         } m_mode;
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
         const embedded_hash_multimap* m_owner;
         iterator_base(T* n, mode m, const embedded_hash_multimap* o) : m_node(n), m_mode(m), m_owner(o) {}
 #else
         iterator_base(T* n, mode m, const embedded_hash_multimap*) : m_node(n), m_mode(m) {}
 #endif
 
-        void verify_not_end() const { SOETL_DEBUG_ASSERT(m_owner->terminator() != m_node); }
+        void verify_not_end() const { THOR_DEBUG_ASSERT(m_owner->terminator() != m_node); }
 
         void decr()
         {
-            SOETL_DEBUG_ASSERT(m_owner->terminator() != (m_mode == mode_hash ? (m_node->*LINK).hashprev : (m_node->*LINK).listprev)); // Verify that we're not the front node
+            THOR_DEBUG_ASSERT(m_owner->terminator() != (m_mode == mode_hash ? (m_node->*LINK).hashprev : (m_node->*LINK).listprev)); // Verify that we're not the front node
             m_node = m_mode == mode_hash ? (m_node->*LINK).hashprev : (m_node->*LINK).listprev;
         }
         void incr()
@@ -169,8 +169,8 @@ public:
             m_node = m_mode == mode_hash ? (m_node->*LINK).hashnext : (m_node->*LINK).listnext;
         }
 
-        bool operator == ( const iterator_base& i ) const { SOETL_DEBUG_ASSERT(m_owner == i.m_owner); return m_node == i.m_node; }
-        bool operator != ( const iterator_base& i ) const { SOETL_DEBUG_ASSERT(m_owner == i.m_owner); return m_node != i.m_node; }
+        bool operator == ( const iterator_base& i ) const { THOR_DEBUG_ASSERT(m_owner == i.m_owner); return m_node == i.m_node; }
+        bool operator != ( const iterator_base& i ) const { THOR_DEBUG_ASSERT(m_owner == i.m_owner); return m_node != i.m_node; }
     };
 
     template<typename Traits> class fwd_iterator : public iterator_base
@@ -244,7 +244,7 @@ public:
     ~embedded_hash_multimap()
     {
         // Should be empty at destruction time
-        SOETL_DEBUG_ASSERT(empty());
+        THOR_DEBUG_ASSERT(empty());
         remove_all();
         memory::align_alloc<T*>::free(m_root.m_buckets);
     }
@@ -340,7 +340,7 @@ public:
             Rhead = Rtail = rhs.terminator();
             Lhead = Ltail = terminator();
         }
-        soetl::swap(m_root, rhs.m_root);
+        thor::swap(m_root, rhs.m_root);
 
         set_owner(this);
         rhs.set_owner(&rhs);
@@ -348,7 +348,7 @@ public:
 
     iterator insert(const key_type& k, T* p)
     {
-        SOETL_DEBUG_ASSERT(p != 0);
+        THOR_DEBUG_ASSERT(p != 0);
         internal_insert(terminator(), k, p);
         return iterator(p, iterator::mode_hash, this);
     }
@@ -374,7 +374,7 @@ public:
 
     void move(T* which, iterator pos)
     {
-        SOETL_DEBUG_ASSERT(which != terminator());
+        THOR_DEBUG_ASSERT(which != terminator());
         link(which).verify_owner(this);
         verify_iterator(pos);
 
@@ -402,8 +402,8 @@ public:
 
     T* remove(T* pos)
     {
-        SOETL_DEBUG_ASSERT(pos != 0);
-        SOETL_ASSET(pos != terminator());
+        THOR_DEBUG_ASSERT(pos != 0);
+        THOR_ASSET(pos != terminator());
         link(pos).verify_owner(this);
         return internal_remove(pos);
     }
@@ -440,7 +440,7 @@ public:
             ++erasecount;
         } while(node != terminator() && k == link(node).key());
 
-        SOETL_DEBUG_ASSERT(count(k) == 0);
+        THOR_DEBUG_ASSERT(count(k) == 0);
         
         return erasecount;
     }
@@ -460,7 +460,7 @@ public:
             node = next;
         } while (node != terminator() && k == link(node).key());
 
-        SOETL_DEBUG_ASSERT(count(k) == 0);
+        THOR_DEBUG_ASSERT(count(k) == 0);
     }
 
     size_type remove_delete(const key_type& k)
@@ -480,7 +480,7 @@ public:
             ++erasecount;
         } while(node != terminator() && k == link(node).key());
 
-        SOETL_DEBUG_ASSERT(count(k) == 0);
+        THOR_DEBUG_ASSERT(count(k) == 0);
 
         return erasecount;
     }
@@ -678,7 +678,7 @@ private:
         }
 
         // Insert new node before iter
-        SOETL_DEBUG_ASSERT(b != iter);
+        THOR_DEBUG_ASSERT(b != iter);
         ++m_root.m_size;
         l.set_owner(this);
         l.hashval = hashval;
@@ -700,7 +700,7 @@ private:
     void internal_resize(size_type n)
     {
         size_type bc = bucket_count();
-        SOETL_DEBUG_ASSERT(n > bc);
+        THOR_DEBUG_ASSERT(n > bc);
         if (0 == bc)
         {
             // Initial size
@@ -713,7 +713,7 @@ private:
         }
         if (bc != bucket_count())
         {
-            SOETL_DEBUG_ASSERT((bc & (bc-1))==0); // assure power of two
+            THOR_DEBUG_ASSERT((bc & (bc-1))==0); // assure power of two
 
             // Build the larger bucket array
             memory::align_alloc<T*>::free(m_root.m_buckets);
@@ -809,7 +809,7 @@ private:
 
     T* terminator() const
     {
-        return (T*)((soetl_byte*)&m_root.m_listhead - SOETL_OFFSET_OF(T, *LINK));
+        return (T*)((thor_byte*)&m_root.m_listhead - THOR_OFFSET_OF(T, *LINK));
     }
 
     static link_type& link(T* p)
@@ -824,7 +824,7 @@ private:
 
     void verify_iterator(const iterator_base& i) const
     {
-        SOETL_DEBUG_ASSERT(i.m_owner == this);
+        THOR_DEBUG_ASSERT(i.m_owner == this);
     }
 
     hasher& hash_funct()
@@ -860,10 +860,10 @@ private:
             m_bucket_count(0),
             m_size(0)
         {
-            SOETL_COMPILETIME_ASSERT(SOETL_OFFSET_OF(link_type, listnext) == 0, IncorrectOffset1);
-            SOETL_COMPILETIME_ASSERT(SOETL_OFFSET_OF(link_type, listprev) == (SOETL_OFFSET_OF(empty_member_opt, m_listtail) - SOETL_OFFSET_OF(empty_member_opt, m_listhead)), IncorrectOffset2);
-            SOETL_COMPILETIME_ASSERT(SOETL_OFFSET_OF(link_type, hashnext) == (SOETL_OFFSET_OF(empty_member_opt, m_hashhead) - SOETL_OFFSET_OF(empty_member_opt, m_listhead)), IncorrectOffset3);
-            SOETL_COMPILETIME_ASSERT(SOETL_OFFSET_OF(link_type, hashprev) == (SOETL_OFFSET_OF(empty_member_opt, m_hashtail) - SOETL_OFFSET_OF(empty_member_opt, m_listhead)), IncorrectOffset4);
+            THOR_COMPILETIME_ASSERT(THOR_OFFSET_OF(link_type, listnext) == 0, IncorrectOffset1);
+            THOR_COMPILETIME_ASSERT(THOR_OFFSET_OF(link_type, listprev) == (THOR_OFFSET_OF(empty_member_opt, m_listtail) - THOR_OFFSET_OF(empty_member_opt, m_listhead)), IncorrectOffset2);
+            THOR_COMPILETIME_ASSERT(THOR_OFFSET_OF(link_type, hashnext) == (THOR_OFFSET_OF(empty_member_opt, m_hashhead) - THOR_OFFSET_OF(empty_member_opt, m_listhead)), IncorrectOffset3);
+            THOR_COMPILETIME_ASSERT(THOR_OFFSET_OF(link_type, hashprev) == (THOR_OFFSET_OF(empty_member_opt, m_hashtail) - THOR_OFFSET_OF(empty_member_opt, m_listhead)), IncorrectOffset4);
         }
 
         empty_member_opt(T* term, const hasher& h) :
@@ -887,7 +887,7 @@ private:
     empty_member_opt m_root;
 };
 
-} // namespace soetl
+} // namespace thor
 
 #endif
 

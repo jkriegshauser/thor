@@ -43,7 +43,7 @@ template <typename string> void string_test()
             string::const_iterator cfirst(first), clast;
             clast = last;
 
-            EXPECT_EQ(soetl::distance(first, last), 15);
+            EXPECT_EQ(thor::distance(first, last), 15);
             EXPECT_EQ(last - first, 15);
             EXPECT_EQ(*first, string::value_type('T'));
             EXPECT_TRUE(first++ == s.begin());
@@ -75,7 +75,7 @@ template <typename string> void string_test()
             string::const_iterator cfirst(first), clast;
             clast = last;
 
-            EXPECT_EQ(soetl::distance(first, last), 15);
+            EXPECT_EQ(thor::distance(first, last), 15);
             EXPECT_EQ(last - first, 15);
             EXPECT_EQ(*first, string::value_type('T'));
             EXPECT_TRUE(first++ == s.begin());
@@ -105,7 +105,7 @@ template <typename string> void string_test()
             string::const_reverse_iterator cfirst(first), clast;
             clast = last;
 
-            EXPECT_EQ(soetl::distance(first, last), 15);
+            EXPECT_EQ(thor::distance(first, last), 15);
             EXPECT_EQ(last - first, 15);
             EXPECT_EQ(*first, string::value_type('.'));
             EXPECT_TRUE(first++ == s.rbegin());
@@ -139,7 +139,7 @@ template <typename string> void string_test()
             string::const_reverse_iterator cfirst(first), clast;
             clast = last;
 
-            EXPECT_EQ(soetl::distance(first, last), 15);
+            EXPECT_EQ(thor::distance(first, last), 15);
             EXPECT_EQ(last - first, 15);
             EXPECT_EQ(*first, string::value_type('.'));
             EXPECT_TRUE(first++ == s.rbegin());
@@ -214,57 +214,57 @@ template <typename string> void string_test()
         const string s2(s); // Hold a shared reference
         
         EXPECT_EQ(s[0], string::value_type('E'));
-        EXPECT_TRUE(s2.c_str() == s.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0));
+        EXPECT_TRUE(s2.c_str() == s.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0));
         EXPECT_EQ(s[s.length()], 0);
-        EXPECT_TRUE(s2.c_str() == s.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0));
+        EXPECT_TRUE(s2.c_str() == s.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0));
         EXPECT_EQ(s.at(1), string::value_type('l'));
-        EXPECT_TRUE(s2.c_str() == s.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0));
+        EXPECT_TRUE(s2.c_str() == s.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0));
         EXPECT_EQ(s.at(s.length()), 0);
-        EXPECT_TRUE(s2.c_str() == s.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0));
+        EXPECT_TRUE(s2.c_str() == s.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0));
         EXPECT_EQ(s.front(), 'E');
-        EXPECT_TRUE(s2.c_str() == s.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0));
+        EXPECT_TRUE(s2.c_str() == s.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0));
         EXPECT_EQ(s.back(), '.');
-        EXPECT_TRUE(s2.c_str() == s.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0));
+        EXPECT_TRUE(s2.c_str() == s.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0));
     }
     // Element access (mutable)
     {
         string s(STR("Element access test.")), s2(s);
-        EXPECT_TRUE(s.c_str() == s2.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
+        EXPECT_TRUE(s.c_str() == s2.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
         s[0] = 'e';
         EXPECT_STREQ(STR("element access test."), s.c_str());
         EXPECT_FALSE(s.c_str() == s2.c_str()); // no longer sharing
     }
     {
         string s(STR("Element access test.")), s2(s);
-        EXPECT_TRUE(s.c_str() == s2.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
+        EXPECT_TRUE(s.c_str() == s2.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
         s[s.length() - 1] = '!';
         EXPECT_STREQ(STR("Element access test!"), s.c_str());
         EXPECT_FALSE(s.c_str() == s2.c_str()); // no longer sharing
     }
     {
         string s(STR("Element access test.")), s2(s);
-        EXPECT_TRUE(s.c_str() == s2.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
+        EXPECT_TRUE(s.c_str() == s2.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
         s.at(0) = 'e';
         EXPECT_STREQ(STR("element access test."), s.c_str());
         EXPECT_FALSE(s.c_str() == s2.c_str()); // no longer sharing
     }
     {
         string s(STR("Element access test.")), s2(s);
-        EXPECT_TRUE(s.c_str() == s2.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
+        EXPECT_TRUE(s.c_str() == s2.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
         s.at(s.length() - 1) = '!';
         EXPECT_STREQ(STR("Element access test!"), s.c_str());
         EXPECT_FALSE(s.c_str() == s2.c_str()); // no longer sharing
     }
     {
         string s(STR("Element access test.")), s2(s);
-        EXPECT_TRUE(s.c_str() == s2.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
+        EXPECT_TRUE(s.c_str() == s2.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
         s.front() = 'e';
         EXPECT_STREQ(STR("element access test."), s.c_str());
         EXPECT_FALSE(s.c_str() == s2.c_str()); // no longer sharing
     }
     {
         string s(STR("Element access test.")), s2(s);
-        EXPECT_TRUE(s.c_str() == s2.c_str() || SOETL_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
+        EXPECT_TRUE(s.c_str() == s2.c_str() || THOR_SUPPRESS_WARNING(string::embedded_size != 0)); // sharing
         s.back() = '!';
         EXPECT_STREQ(STR("Element access test!"), s.c_str());
         EXPECT_FALSE(s.c_str() == s2.c_str()); // no longer sharing
@@ -276,7 +276,7 @@ template <typename string> void string_test()
         s = string(STR("hello world"));
         EXPECT_STREQ(STR("hello world"), s.c_str());
         EXPECT_EQ(s.length(), 11);
-        if (SOETL_SUPPRESS_WARNING(string::embedded_size == 0))
+        if (THOR_SUPPRESS_WARNING(string::embedded_size == 0))
         {
             EXPECT_TRUE(s.c_str() == s.c_str()); // sharing
         }
@@ -361,27 +361,27 @@ template <typename string> void string_test()
 
 TEST(strings, c_string)
 {
-    string_test<soetl::string>();
+    string_test<thor::string>();
 }
 
 TEST(strings, wide_string)
 {
-    string_test<soetl::wstring>();
+    string_test<thor::wstring>();
 }
 
 TEST(strings, c_string_fixed)
 {
-    string_test<soetl::basic_string<char, 32> >();
+    string_test<thor::basic_string<char, 32> >();
 }
 
 TEST(strings, wide_string_fixed)
 {
-    string_test<soetl::basic_string<wchar_t, 32> >();
+    string_test<thor::basic_string<wchar_t, 32> >();
 }
 
 TEST(strings, old)
 {
-    soetl::string str;
+    thor::string str;
     EXPECT_TRUE(str.empty());
     EXPECT_TRUE(str.c_str() != 0);
     EXPECT_TRUE(str.data() != 0);
@@ -391,18 +391,18 @@ TEST(strings, old)
     EXPECT_TRUE(str.rbegin() == str.rend());
     EXPECT_TRUE(str.crbegin() == str.crend());
 
-    soetl::string str2(str);
-    soetl::string str3("hello world");
-    soetl::string str4(5, 'h');
-    soetl::string str6(str4);
+    thor::string str2(str);
+    thor::string str3("hello world");
+    thor::string str4(5, 'h');
+    thor::string str6(str4);
 
     const char* p = "HELLO world";
-    soetl::string str5(p, p + 5);
+    thor::string str5(p, p + 5);
     str5.resize(1);
     EXPECT_TRUE(str5.length() == 1);
     str5.resize(5, 'C');
     EXPECT_TRUE(str5.length() == 5);
-    soetl::string str7(str5, 2);
+    thor::string str7(str5, 2);
     EXPECT_TRUE(str7.length() == 3);
     EXPECT_TRUE(str7 == "CCC");
     str7.reserve(100);
@@ -417,7 +417,7 @@ TEST(strings, old)
     str3.back() = 'D';
     EXPECT_TRUE(str3 == "hEllo worlD");
 
-    str3.append(soetl::string(" too!"));
+    str3.append(thor::string(" too!"));
     EXPECT_TRUE(str3 == "hEllo worlD too!");
 
     str6.push_back('j');
@@ -436,11 +436,11 @@ TEST(strings, old)
     str4.append(p, p + 5);
     EXPECT_STREQ("hhhhhjjjjjHELLO", str4.c_str());
 
-    str4.insert(5, soetl::string(5, 'i'));
+    str4.insert(5, thor::string(5, 'i'));
     EXPECT_STREQ("hhhhhiiiiijjjjjHELLO", str4.c_str());
     EXPECT_EQ(20, str4.length());
 
-    str7.insert(1, soetl::string(5, 'c'), 2);
+    str7.insert(1, thor::string(5, 'c'), 2);
     EXPECT_STREQ("CcccCC", str7.c_str());
     EXPECT_EQ(6, str7.length());
 
@@ -470,7 +470,7 @@ TEST(strings, old)
     str6.erase();
     EXPECT_EQ(0, str6.length());
 
-    soetl::string::iterator iter = str7.erase(str7.begin() + 5);
+    thor::string::iterator iter = str7.erase(str7.begin() + 5);
     EXPECT_STREQ("CccccesttestcccCC", str7.c_str());
     EXPECT_EQ(*iter, 'e');
 
@@ -482,7 +482,7 @@ TEST(strings, old)
     EXPECT_STREQ("CcccctestcccC", str7.c_str());
     EXPECT_EQ(c, 'C');
 
-    soetl::string fmttest(soetl::string::fmt, "%s", "This is a test!");
+    thor::string fmttest(thor::string::fmt, "%s", "This is a test!");
     EXPECT_STREQ("This is a test!", fmttest.c_str());
     EXPECT_EQ(15, fmttest.length());
     fmttest.append_format("%d%s", 0, "Booya!");
@@ -492,25 +492,25 @@ TEST(strings, old)
     EXPECT_STREQ("Thiiis is a test!0Booya!", fmttest.c_str());
     EXPECT_EQ(24, fmttest.length());
 
-    fmttest.replace(2, 3, soetl::string(1, 'i')); // Shrink
+    fmttest.replace(2, 3, thor::string(1, 'i')); // Shrink
     EXPECT_STREQ("This is a test!0Booya!", fmttest.c_str());
     EXPECT_EQ(22, fmttest.length());
-    fmttest.replace(10, 4, soetl::string("examination")); // Growth
+    fmttest.replace(10, 4, thor::string("examination")); // Growth
     EXPECT_STREQ("This is a examination!0Booya!", fmttest.c_str());
     EXPECT_EQ(29, fmttest.length());
-    fmttest.replace(0, 4, soetl::string("THIS")); // Equal
+    fmttest.replace(0, 4, thor::string("THIS")); // Equal
     EXPECT_STREQ("THIS is a examination!0Booya!", fmttest.c_str());
     EXPECT_EQ(29, fmttest.length());
 
     // Iterator version
     fmttest = "This is a test.";
-    fmttest.replace(fmttest.begin() + 9, fmttest.begin() + 14, soetl::string("n examination"));
+    fmttest.replace(fmttest.begin() + 9, fmttest.begin() + 14, thor::string("n examination"));
     EXPECT_STREQ("This is an examination.", fmttest.c_str());
     EXPECT_EQ(23, fmttest.length());
-    fmttest.replace(fmttest.begin() + 4, fmttest.begin() + 7, soetl::string("'s"));
+    fmttest.replace(fmttest.begin() + 4, fmttest.begin() + 7, thor::string("'s"));
     EXPECT_STREQ("This's an examination.", fmttest.c_str());
     EXPECT_EQ(22, fmttest.length());
-    fmttest.replace(fmttest.begin(), fmttest.begin() + 4, soetl::string("THIS"));
+    fmttest.replace(fmttest.begin(), fmttest.begin() + 4, thor::string("THIS"));
     EXPECT_STREQ("THIS's an examination.", fmttest.c_str());
     EXPECT_EQ(22, fmttest.length());
 
@@ -528,7 +528,7 @@ TEST(strings, old)
 
     // Replace with substring
     fmttest = "This is a test.";
-    fmttest.replace(10, 4, soetl::string("This is an expression."), 11U, 10U);
+    fmttest.replace(10, 4, thor::string("This is an expression."), 11U, 10U);
     EXPECT_STREQ("This is a expression.", fmttest.c_str());
     EXPECT_EQ(21, fmttest.length());
     
@@ -544,7 +544,7 @@ TEST(strings, old)
     EXPECT_STREQ("This is a 037.", fmttest.c_str());
     EXPECT_EQ(14, fmttest.length());
 
-    soetl::string substr_test = soetl::string("This is a test.").substr(10, 4);
+    thor::string substr_test = thor::string("This is a test.").substr(10, 4);
     EXPECT_STREQ("test", substr_test.c_str());
     EXPECT_EQ(4, substr_test.length());
 
@@ -553,8 +553,8 @@ TEST(strings, old)
     fmttest.copy(buffer, 4, 10);
     EXPECT_STREQ("test", buffer);
 
-    soetl::string::size_type where = fmttest.find("supercalifragilisticexpialidocious");
-    EXPECT_EQ(soetl::string::npos, where);
+    thor::string::size_type where = fmttest.find("supercalifragilisticexpialidocious");
+    EXPECT_EQ(thor::string::npos, where);
     where = fmttest.find("test");
     EXPECT_EQ(10, where);
     where = fmttest.find("test.");
@@ -564,7 +564,7 @@ TEST(strings, old)
     where = fmttest.rfind('.');
     EXPECT_EQ(14, where);
     where = fmttest.rfind('.', 10);
-    EXPECT_EQ(soetl::string::npos, where);
+    EXPECT_EQ(thor::string::npos, where);
     where = fmttest.rfind("t.");
     EXPECT_EQ(13, where);
     where = fmttest.rfind("Th", 10);
@@ -578,11 +578,11 @@ TEST(strings, old)
     where = fmttest.find_last_not_of(". ", 10);
     EXPECT_EQ(8, where);
 
-    soetl::basic_string<char, 16> fixed, fixed2;
+    thor::basic_string<char, 16> fixed, fixed2;
     fixed = fixed2 = "hello world";
     EXPECT_EQ(16, fixed.capacity());
     EXPECT_EQ(11, fixed.length());
-    soetl::string notfixed = fixed;
+    thor::string notfixed = fixed;
     EXPECT_EQ(11, notfixed.length());
     EXPECT_NE(notfixed.c_str(), fixed.c_str());
     fixed += notfixed;
@@ -590,7 +590,7 @@ TEST(strings, old)
 
     fixed2.swap(notfixed);
 
-    soetl::string notfixed2 = notfixed;
+    thor::string notfixed2 = notfixed;
     EXPECT_EQ(notfixed.c_str(), notfixed2.c_str());
     EXPECT_EQ(notfixed.length(), notfixed2.length());
     EXPECT_STREQ(notfixed.c_str(), notfixed2.c_str());

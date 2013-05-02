@@ -10,9 +10,9 @@ public:
     }
 };
 
-template <typename T, soetl_size_type T_PREALLOC> bool test_list()
+template <typename T, thor_size_type T_PREALLOC> bool test_list()
 {
-    typedef soetl::list<T, T_PREALLOC> list;
+    typedef thor::list<T, T_PREALLOC> list;
 
     {
         list l;
@@ -40,11 +40,11 @@ template <typename T, soetl_size_type T_PREALLOC> bool test_list()
 
         {
             T& t = l3.front(); t = T();
-            const T& ct = l.front(); SOETL_UNUSED(ct);
+            const T& ct = l.front(); THOR_UNUSED(ct);
         }
         {
             T& t = l3.back(); t = T();
-            const T& ct = l.back(); SOETL_UNUSED(ct);
+            const T& ct = l.back(); THOR_UNUSED(ct);
         }
     }
 
@@ -63,19 +63,19 @@ template <typename T, soetl_size_type T_PREALLOC> bool test_list()
     return true;
 }
 
-template <soetl_size_type T_PREALLOC> bool test_list_extensions()
+template <thor_size_type T_PREALLOC> bool test_list_extensions()
 {
     // Test pointer extensions
-    test_pointer_types<soetl::list<s*, T_PREALLOC>, ListValidator<soetl::list<s*, T_PREALLOC> > >();
+    test_pointer_types<thor::list<s*, T_PREALLOC>, ListValidator<thor::list<s*, T_PREALLOC> > >();
 
     // Test push_back extensions
-    test_push_back<soetl::list<nocopy, T_PREALLOC>, ListValidator<soetl::list<nocopy, T_PREALLOC> > >(0, 1.f, 2.0, 3, '4');
+    test_push_back<thor::list<nocopy, T_PREALLOC>, ListValidator<thor::list<nocopy, T_PREALLOC> > >(0, 1.f, 2.0, 3, '4');
 
     // Test push_front extensions
-    test_push_front<soetl::list<nocopy, T_PREALLOC>, ListValidator<soetl::list<nocopy, T_PREALLOC> > >(0, 1.f, 2.0, 3, '4');
+    test_push_front<thor::list<nocopy, T_PREALLOC>, ListValidator<thor::list<nocopy, T_PREALLOC> > >(0, 1.f, 2.0, 3, '4');
 
     // Test insert extensions
-    test_insert<soetl::list<s, T_PREALLOC>, ListValidator<soetl::list<s, T_PREALLOC> > >(0, 1.f, 2.0, 3, '4');
+    test_insert<thor::list<s, T_PREALLOC>, ListValidator<thor::list<s, T_PREALLOC> > >(0, 1.f, 2.0, 3, '4');
 
     return true;
 }
@@ -90,7 +90,7 @@ template <class T, class U> bool test_list_swap()
     l2.push_front(4);
     l2.push_front(3);
     l1.swap(l2);
-    soetl::swap(l1, l2);
+    thor::swap(l1, l2);
     l1.swap(l2);
     l1.validate();
     l2.validate();
@@ -144,7 +144,7 @@ template <class T, class U> bool test_splice()
     l3.sort();
     l3.validate();
 
-    l3.sort(soetl::greater<int>());
+    l3.sort(thor::greater<int>());
     l3.validate();
 
     // Test unique()
@@ -180,27 +180,27 @@ TEST(test_list, test_list)
     test_list_extensions<0>();
     test_list_extensions<3>();
     test_list_extensions<10>();
-    test_resize<soetl::list<int>, ListValidator<soetl::list<int> > >(100);
-    test_resize<soetl::list<int, 10>, ListValidator<soetl::list<int, 10> > >(100);
+    test_resize<thor::list<int>, ListValidator<thor::list<int> > >(100);
+    test_resize<thor::list<int, 10>, ListValidator<thor::list<int, 10> > >(100);
 
     {
-        soetl::list<int> list(10);
-        test_erase<ListValidator<soetl::list<int> > >(list);
+        thor::list<int> list(10);
+        test_erase<ListValidator<thor::list<int> > >(list);
     }
     {
-        soetl::list<s, 5> list(10);
-        test_erase<ListValidator<soetl::list<s, 5> > >(list);
+        thor::list<s, 5> list(10);
+        test_erase<ListValidator<thor::list<s, 5> > >(list);
     }
 
     // swap test
-    test_list_swap<soetl::list<int>, soetl::list<int> >();
-    test_list_swap<soetl::list<int>, soetl::list<int, 5> >();
-    test_list_swap<soetl::list<int, 5>, soetl::list<int> >();
-    test_list_swap<soetl::list<int, 5>, soetl::list<int, 5> >();
+    test_list_swap<thor::list<int>, thor::list<int> >();
+    test_list_swap<thor::list<int>, thor::list<int, 5> >();
+    test_list_swap<thor::list<int, 5>, thor::list<int> >();
+    test_list_swap<thor::list<int, 5>, thor::list<int, 5> >();
 
     // splice test
-    test_splice<soetl::list<int>, soetl::list<int> >();
-    test_splice<soetl::list<int>, soetl::list<int, 5> >();
-    test_splice<soetl::list<int, 5>, soetl::list<int> >();
-    test_splice<soetl::list<int, 5>, soetl::list<int, 5> >();
+    test_splice<thor::list<int>, thor::list<int> >();
+    test_splice<thor::list<int>, thor::list<int, 5> >();
+    test_splice<thor::list<int, 5>, thor::list<int> >();
+    test_splice<thor::list<int, 5>, thor::list<int, 5> >();
 }

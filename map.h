@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * map.h
@@ -20,26 +20,26 @@
  *     to tell whether the key previously existed from the insert() function call alone.
  */
 
-#ifndef SOETL_MAP_H
-#define SOETL_MAP_H
+#ifndef THOR_MAP_H
+#define THOR_MAP_H
 #pragma once
 
-#ifndef SOETL_TREE_H
+#ifndef THOR_TREE_H
 #include "tree.h"
 #endif
 
-#ifndef SOETL_FUNCTION_H
+#ifndef THOR_FUNCTION_H
 #include "function.h"
 #endif
 
-#ifndef SOETL_SORT_H
+#ifndef THOR_SORT_H
 #include "sort.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
-// soetl::map
+// thor::map
 template <class Key, class Value, class Compare = less<Key> > class map
 {
 public:
@@ -194,7 +194,7 @@ public:
     }
 };
 
-// soetl::multimap
+// thor::multimap
 template <class Key, class Value, class Compare = less<Key> > class multimap
 {
 public:
@@ -344,77 +344,77 @@ template <class Key, class Value, class Compare> void swap(multimap<Key, Value, 
     lhs.swap(rhs);
 }
 
-} // namespace soetl
+} // namespace thor
 
 // Global operators
 template <class Key, class Value, class Compare>
-bool operator == (const soetl::map<Key,Value,Compare>& lhs, const soetl::map<Key,Value,Compare>& rhs)
+bool operator == (const thor::map<Key,Value,Compare>& lhs, const thor::map<Key,Value,Compare>& rhs)
 {
-    return lhs.size() == rhs.size() && soetl::equal(lhs.begin(), lhs.end(), rhs.begin());
+    return lhs.size() == rhs.size() && thor::equal(lhs.begin(), lhs.end(), rhs.begin());
 }
 
 template <class Key, class Value, class Compare>
-bool operator < (const soetl::map<Key,Value,Compare>& lhs, const soetl::map<Key,Value,Compare>& rhs)
+bool operator < (const thor::map<Key,Value,Compare>& lhs, const thor::map<Key,Value,Compare>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
 }
 
 template <class Key, class Value, class Compare>
-bool operator != (const soetl::map<Key,Value,Compare>& lhs, const soetl::map<Key,Value,Compare>& rhs)
+bool operator != (const thor::map<Key,Value,Compare>& lhs, const thor::map<Key,Value,Compare>& rhs)
 {
     return !(lhs == rhs);
 }
 
 template <class Key, class Value, class Compare>
-bool operator > (const soetl::map<Key,Value,Compare>& lhs, const soetl::map<Key,Value,Compare>& rhs)
+bool operator > (const thor::map<Key,Value,Compare>& lhs, const thor::map<Key,Value,Compare>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), soetl::greater<typename soetl::map<Key,Value,Compare>::value_type>());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), thor::greater<typename thor::map<Key,Value,Compare>::value_type>());
 }
 
 template <class Key, class Value, class Compare>
-bool operator <= (const soetl::map<Key,Value,Compare>& lhs, const soetl::map<Key,Value,Compare>& rhs)
+bool operator <= (const thor::map<Key,Value,Compare>& lhs, const thor::map<Key,Value,Compare>& rhs)
 {
     return !(lhs > rhs);
 }
 
 template <class Key, class Value, class Compare>
-bool operator >= (const soetl::map<Key,Value,Compare>& lhs, const soetl::map<Key,Value,Compare>& rhs)
+bool operator >= (const thor::map<Key,Value,Compare>& lhs, const thor::map<Key,Value,Compare>& rhs)
 {
     return !(lhs < rhs);
 }
 
 template <class Key, class Value, class Compare>
-bool operator == (const soetl::multimap<Key,Value,Compare>& lhs, const soetl::multimap<Key,Value,Compare>& rhs)
+bool operator == (const thor::multimap<Key,Value,Compare>& lhs, const thor::multimap<Key,Value,Compare>& rhs)
 {
-    return lhs.size() == rhs.size() && soetl::equal(lhs.begin(), lhs.end(), rhs.begin());
+    return lhs.size() == rhs.size() && thor::equal(lhs.begin(), lhs.end(), rhs.begin());
 }
 
 template <class Key, class Value, class Compare>
-bool operator < (const soetl::multimap<Key,Value,Compare>& lhs, const soetl::multimap<Key,Value,Compare>& rhs)
+bool operator < (const thor::multimap<Key,Value,Compare>& lhs, const thor::multimap<Key,Value,Compare>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
 }
 
 template <class Key, class Value, class Compare>
-bool operator != (const soetl::multimap<Key,Value,Compare>& lhs, const soetl::multimap<Key,Value,Compare>& rhs)
+bool operator != (const thor::multimap<Key,Value,Compare>& lhs, const thor::multimap<Key,Value,Compare>& rhs)
 {
     return !(lhs == rhs);
 }
 
 template <class Key, class Value, class Compare>
-bool operator > (const soetl::multimap<Key,Value,Compare>& lhs, const soetl::multimap<Key,Value,Compare>& rhs)
+bool operator > (const thor::multimap<Key,Value,Compare>& lhs, const thor::multimap<Key,Value,Compare>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), soetl::greater<typename soetl::multimap<Key,Value,Compare>::value_type>());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), thor::greater<typename thor::multimap<Key,Value,Compare>::value_type>());
 }
 
 template <class Key, class Value, class Compare>
-bool operator <= (const soetl::multimap<Key,Value,Compare>& lhs, const soetl::multimap<Key,Value,Compare>& rhs)
+bool operator <= (const thor::multimap<Key,Value,Compare>& lhs, const thor::multimap<Key,Value,Compare>& rhs)
 {
     return !(lhs > rhs);
 }
 
 template <class Key, class Value, class Compare>
-bool operator >= (const soetl::multimap<Key,Value,Compare>& lhs, const soetl::multimap<Key,Value,Compare>& rhs)
+bool operator >= (const thor::multimap<Key,Value,Compare>& lhs, const thor::multimap<Key,Value,Compare>& rhs)
 {
     return !(lhs < rhs);
 }

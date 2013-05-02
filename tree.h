@@ -1,35 +1,35 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * tree.h
  *
- * ** SOETL INTERNAL FILE - NOT FOR APPLICATION USE **
+ * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
  *
  * This file defines a red-black tree to be used as a base for tree-type containers (map, set, multimap, multiset).
- * This class is not intended to be used outside of internal soetl implementation.
+ * This class is not intended to be used outside of internal THOR implementation.
  */
 
-#ifndef SOETL_TREE_H
-#define SOETL_TREE_H
+#ifndef THOR_TREE_H
+#define THOR_TREE_H
 #pragma once
 
-#ifndef SOETL_PAIR_H
+#ifndef THOR_PAIR_H
 #include "pair.h"
 #endif
 
-#ifndef SOETL_ITERATOR_H
+#ifndef THOR_ITERATOR_H
 #include "iterator.h"
 #endif
 
-#ifndef SOETL_ALGORITHM_H
+#ifndef THOR_ALGORITHM_H
 #include "algorithm.h"
 #endif
 
-#ifndef SOETL_MEMORY_H
+#ifndef THOR_MEMORY_H
 #include "memory.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 template <class Key, class Value, class KeyFromValue, class Compare>
@@ -51,21 +51,21 @@ public:
     typedef const value_type* const_pointer;
     typedef value_type& reference;
     typedef const value_type& const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
 public:
     // iterator definitions
     struct iterator_base : public iterator_type<bidirectional_iterator_tag, value_type>
     {
         tree_node* m_node;
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
         const red_black_tree* m_owner;
         iterator_base(tree_node* n, const red_black_tree* o) : m_node(n), m_owner(o) {}
 #else
         iterator_base(tree_node* n, const red_black_tree*) : m_node(n) {}
 #endif
-        void verify_not_end() const { SOETL_DEBUG_ASSERT(m_owner->end().m_node != m_node);   }
+        void verify_not_end() const { THOR_DEBUG_ASSERT(m_owner->end().m_node != m_node);   }
 
         void decr()
         {
@@ -120,8 +120,8 @@ public:
             }
         }
 
-        bool operator == (const iterator_base& i) const { SOETL_DEBUG_ASSERT(m_owner == i.m_owner); return m_node == i.m_node; }
-        bool operator != (const iterator_base& i) const { SOETL_DEBUG_ASSERT(m_owner == i.m_owner); return m_node != i.m_node; }
+        bool operator == (const iterator_base& i) const { THOR_DEBUG_ASSERT(m_owner == i.m_owner); return m_node == i.m_node; }
+        bool operator != (const iterator_base& i) const { THOR_DEBUG_ASSERT(m_owner == i.m_owner); return m_node != i.m_node; }
     };
 
     template<class Traits> class fwd_iterator : public iterator_base
@@ -316,26 +316,26 @@ public:
 
     void swap(red_black_tree& rhs)
     {
-        soetl::swap(m_root, rhs.m_root);
+        thor::swap(m_root, rhs.m_root);
         // Fixup terminators if in use
         if (rhs.m_root.left == terminator())
         {
-            SOETL_ASSERT(rhs.m_root.right == terminator());
+            THOR_ASSERT(rhs.m_root.right == terminator());
             rhs.m_root.left = rhs.m_root.right = rhs.terminator();
         }
         else
         {
-            SOETL_ASSERT(rhs.m_root.parent != 0 && rhs.m_root.parent->parent == terminator());
+            THOR_ASSERT(rhs.m_root.parent != 0 && rhs.m_root.parent->parent == terminator());
             rhs.m_root.parent->parent = rhs.terminator();
         }
         if (m_root.left == rhs.terminator())
         {
-            SOETL_ASSERT(m_root.right == rhs.terminator());
+            THOR_ASSERT(m_root.right == rhs.terminator());
             m_root.left = m_root.right = terminator();
         }
         else
         {
-            SOETL_ASSERT(m_root.parent != 0 && m_root.parent->parent == rhs.terminator());
+            THOR_ASSERT(m_root.parent != 0 && m_root.parent->parent == rhs.terminator());
             m_root.parent->parent = terminator();
         }
     }
@@ -404,16 +404,16 @@ public:
 
     iterator iterator_from_value_type(const value_type& v)
     {
-        SOETL_DEBUG_ASSERT(&v != 0);
-        tree_node* node = (tree_node*)(((soetl_byte*)&v) - SOETL_OFFSET_OF(tree_node, value));
-        SOETL_DEBUG_ASSERT(&node->value == &v);
+        THOR_DEBUG_ASSERT(&v != 0);
+        tree_node* node = (tree_node*)(((thor_byte*)&v) - THOR_OFFSET_OF(tree_node, value));
+        THOR_DEBUG_ASSERT(&node->value == &v);
         iterator iter(node, this);
 #ifdef _DEBUG
         // Verify that the node is actually in the tree
         const Key& key = KeyFromValue()(v);
         pair<iterator, iterator> range = equal_range(key);
         for (; range.first != range.second && range.first != iter; ++range.first) {}
-        SOETL_DEBUG_ASSERT(range.first != range.second); // The node was not actually found in the tree.
+        THOR_DEBUG_ASSERT(range.first != range.second); // The node was not actually found in the tree.
 #endif
         return iter;
     }
@@ -425,7 +425,7 @@ public:
         pos.verify_not_end();
         tree_node* y = rebalance_for_erase(pos.m_node, m_root.parent, m_root.left, m_root.right);
         dealloc_node(y);
-        SOETL_DEBUG_ASSERT(m_root.m_size != 0);
+        THOR_DEBUG_ASSERT(m_root.m_size != 0);
         --m_root.m_size;
     }
   
@@ -524,7 +524,7 @@ private:
     empty_member_opt m_root;
 
     tree_node* terminator() const { return (tree_node*)&static_cast<const tree_node_base&>(m_root); }
-    void verify_iterator(const iterator_base& i) const { SOETL_DEBUG_ASSERT(i.m_owner == this); }
+    void verify_iterator(const iterator_base& i) const { THOR_DEBUG_ASSERT(i.m_owner == this); }
 
     key_compare& key_comp()
     {
@@ -814,7 +814,7 @@ private:
                 z->parent->right = y;
             }
             y->parent = z->parent;
-            soetl::swap(y->color, z->color);
+            thor::swap(y->color, z->color);
             y = z;
             // y now points to node to be actually deleted
         }
@@ -1072,41 +1072,41 @@ private:
     }
 };
 
-}; // namespace soetl
+}; // namespace thor
 
 // Global operators
 template <class Key, class Value, class KeyFromValue, class Compare>
-bool operator == (const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
+bool operator == (const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
 {
-    return lhs.size() == rhs.size() && soetl::equal(lhs.begin(), lhs.end(), rhs.begin());
+    return lhs.size() == rhs.size() && thor::equal(lhs.begin(), lhs.end(), rhs.begin());
 }
 
 template <class Key, class Value, class KeyFromValue, class Compare>
-bool operator < (const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
+bool operator < (const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
 }
 
 template <class Key, class Value, class KeyFromValue, class Compare>
-bool operator != (const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
+bool operator != (const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
 {
     return !(lhs == rhs);
 }
 
 template <class Key, class Value, class KeyFromValue, class Compare>
-bool operator > (const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
+bool operator > (const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
 {
-    return soetl::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), soetl::greater<Value>());
+    return thor::lexicographical_compare(lhs.begin(), lhs.end(), rhs.begin(), rhs.end(), thor::greater<Value>());
 }
 
 template <class Key, class Value, class KeyFromValue, class Compare>
-bool operator <= (const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
+bool operator <= (const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
 {
     return !(lhs > rhs);
 }
 
 template <class Key, class Value, class KeyFromValue, class Compare>
-bool operator >= (const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const soetl::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
+bool operator >= (const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& lhs, const thor::red_black_tree<Key,Value,KeyFromValue,Compare>& rhs)
 {
     return !(lhs < rhs);
 }

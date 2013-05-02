@@ -1,19 +1,19 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * sort.h
  *
- * ** SOETL INTERNAL FILE - NOT FOR APPLICATION USE **
+ * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
  *
  * This file defines the STL-compatible swap function. It is a separate file to allow for
  * easy specialization.
  */
 
-#ifndef SOETL_SWAP_H
-#define SOETL_SWAP_H
+#ifndef THOR_SWAP_H
+#define THOR_SWAP_H
 #pragma once
 
-namespace soetl
+namespace thor
 {
 
 template <class T> void swap(T& lhs, T& rhs)
@@ -23,7 +23,7 @@ template <class T> void swap(T& lhs, T& rhs)
     rhs = temp;
 }
 
-} // namespace soetl
+} // namespace thor
 
 #endif
 

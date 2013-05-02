@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * hash_set.h
@@ -38,30 +38,30 @@
  *         * If sorted order is desired, consider map/multimap which have worse time characteristics
  */
 
-#ifndef SOETL_HASH_SET_H
-#define SOETL_HASH_SET_H
+#ifndef THOR_HASH_SET_H
+#define THOR_HASH_SET_H
 #pragma once
 
-#ifndef SOETL_HASHTABLE_H
+#ifndef THOR_HASHTABLE_H
 #include "hashtable.h"
 #endif
 
-#ifndef SOETL_FUNCTION_H
+#ifndef THOR_FUNCTION_H
 #include "function.h"
 #endif
 
-#ifndef SOETL_HASH_FUNCS_H
+#ifndef THOR_HASH_FUNCS_H
 #include "hash_funcs.h"
 #endif
 
-#ifndef SOETL_SORT_H
+#ifndef THOR_SORT_H
 #include "sort.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
-// soetl::hash_set
+// thor::hash_set
 template<class Key, class HashFunc = hash<Key> > class hash_set
 {
     typedef hashtable<Key, Key, HashFunc, identity<Key> > hashtable_type;
@@ -77,8 +77,8 @@ public:
     typedef typename hashtable_type::const_pointer const_pointer;
     typedef typename hashtable_type::reference reference;
     typedef typename hashtable_type::const_reference const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
     // iterator and const_iterator are the same since the value can never be modified.
     typedef typename hashtable_type::const_iterator iterator;
@@ -162,7 +162,7 @@ public:
     pair<iterator, iterator> equal_range(const key_type& k) const   { return m_hashtable.equal_range(k); }
 };
 
-// soetl::hash_multiset
+// thor::hash_multiset
 template<class Key, class HashFunc = hash<Key> > class hash_multiset
 {
     typedef hashtable<Key, Key, HashFunc, identity<Key> > hashtable_type;
@@ -178,8 +178,8 @@ public:
     typedef typename hashtable_type::const_pointer const_pointer;
     typedef typename hashtable_type::reference reference;
     typedef typename hashtable_type::const_reference const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
     typedef typename hashtable_type::const_iterator iterator;
     typedef typename hashtable_type::const_iterator const_iterator;
@@ -274,13 +274,13 @@ template <class Key, class HashFunc> void swap(hash_multiset<Key, HashFunc>& lhs
     lhs.swap(rhs);
 }
 
-} // namespace soetl
+} // namespace thor
 
 // Global operators
-template <class Key, class HashFunc> bool operator == (const soetl::hash_set<Key,HashFunc>& lhs,
-                                                       const soetl::hash_set<Key,HashFunc>& rhs)
+template <class Key, class HashFunc> bool operator == (const thor::hash_set<Key,HashFunc>& lhs,
+                                                       const thor::hash_set<Key,HashFunc>& rhs)
 {
-    typedef soetl::hash_set<Key,HashFunc> hashsettype;
+    typedef thor::hash_set<Key,HashFunc> hashsettype;
     if (!(lhs.size() == rhs.size()))
     {
         // Early out if size doesn't match
@@ -301,16 +301,16 @@ template <class Key, class HashFunc> bool operator == (const soetl::hash_set<Key
     return true;
 }
 
-template <class Key, class HashFunc> bool operator != (const soetl::hash_set<Key,HashFunc>& lhs,
-                                                       const soetl::hash_set<Key,HashFunc>& rhs)
+template <class Key, class HashFunc> bool operator != (const thor::hash_set<Key,HashFunc>& lhs,
+                                                       const thor::hash_set<Key,HashFunc>& rhs)
 {
     return !(lhs == rhs);
 }
 
-template <class Key, class HashFunc> bool operator == (const soetl::hash_multiset<Key,HashFunc>& lhs,
-                                                       const soetl::hash_multiset<Key,HashFunc>& rhs)
+template <class Key, class HashFunc> bool operator == (const thor::hash_multiset<Key,HashFunc>& lhs,
+                                                       const thor::hash_multiset<Key,HashFunc>& rhs)
 {
-    typedef soetl::hash_multiset<Key,HashFunc> hashsettype;
+    typedef thor::hash_multiset<Key,HashFunc> hashsettype;
     if (!(lhs.size() == rhs.size()))
     {
         // Early out if size doesn't match
@@ -321,7 +321,7 @@ template <class Key, class HashFunc> bool operator == (const soetl::hash_multise
     while(iter != lhs.end())
     {
         // Count that the number of keys are the same
-        soetl::pair<typename hashsettype::iterator, typename hashsettype::iterator> range = rhs.equal_range(*iter);
+        thor::pair<typename hashsettype::iterator, typename hashsettype::iterator> range = rhs.equal_range(*iter);
         if (range.first != range.second)
         {
             for (;;)
@@ -353,8 +353,8 @@ template <class Key, class HashFunc> bool operator == (const soetl::hash_multise
     return true;
 }
 
-template <class Key, class HashFunc> bool operator != (const soetl::hash_multiset<Key,HashFunc>& lhs,
-                                                       const soetl::hash_multiset<Key,HashFunc>& rhs)
+template <class Key, class HashFunc> bool operator != (const thor::hash_multiset<Key,HashFunc>& lhs,
+                                                       const thor::hash_multiset<Key,HashFunc>& rhs)
 {
     return !(lhs == rhs);
 }

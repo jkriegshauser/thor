@@ -1,27 +1,27 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * freelist.h
  *
- * ** SOETL INTERNAL FILE - NOT FOR APPLICATION USE **
+ * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
  *
  * This file defines a preallocated free list of nodes for preallocated
- * node-based containers. It is not intended for use outside of SOETL.
+ * node-based containers. It is not intended for use outside of THOR.
  */
 
-#ifndef SOETL_FREELIST_H
-#define SOETL_FREELIST_H
+#ifndef THOR_FREELIST_H
+#define THOR_FREELIST_H
 #pragma once
 
-#ifndef SOETL_BASETYPES_H
+#ifndef THOR_BASETYPES_H
 #include "basetypes.h"
 #endif
 
-#ifndef SOETL_MEMORY_H
+#ifndef THOR_MEMORY_H
 #include "memory.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 template <class T, size_type T_COUNT> class freelist
@@ -31,16 +31,16 @@ public:
     freelist() : m_head(0)
     {
         // Build the free list
-        SOETL_COMPILETIME_ASSERT(sizeof(freenode) <= sizeof(T), SizeTooSmall);
+        THOR_COMPILETIME_ASSERT(sizeof(freenode) <= sizeof(T), SizeTooSmall);
         size_type count = T_COUNT;
-        soetl_byte* space = memory::align_forward<alignment>(m_reserved);
+        thor_byte* space = memory::align_forward<alignment>(m_reserved);
         while (count-- != 0)
         {
             freenode* node = new (space) freenode(m_head);
 
             // Ensure that is_owned_node is working correctly and alignment is correct.
-            SOETL_DEBUG_ASSERT(is_owned_node((T*)node));
-            SOETL_DEBUG_ASSERT(memory::align_alloc<T>::is_aligned((T*)node));
+            THOR_DEBUG_ASSERT(is_owned_node((T*)node));
+            THOR_DEBUG_ASSERT(memory::align_alloc<T>::is_aligned((T*)node));
             
             m_head = node;
             space += sizeof(T);
@@ -68,12 +68,12 @@ public:
             return false;
         }
 
-#ifdef SOETL_DEBUG
+#ifdef THOR_DEBUG
         // Verify that it's not already in the list
         freenode* fn = m_head;
         while (fn)
         {
-            SOETL_DEBUG_ASSERT(fn != (freenode*)node);
+            THOR_DEBUG_ASSERT(fn != (freenode*)node);
             fn = fn->m_next;
         }
 #endif
@@ -85,7 +85,7 @@ public:
 
     bool is_owned_node(T* node) const
     {
-        return (soetl_byte*)node >= m_reserved && (soetl_byte*)node <= (m_reserved + alignment + (T_COUNT - 1) * sizeof(T));
+        return (thor_byte*)node >= m_reserved && (thor_byte*)node <= (m_reserved + alignment + (T_COUNT - 1) * sizeof(T));
     }
 
 private:
@@ -96,11 +96,11 @@ private:
         freenode(freenode* next) : m_next(next) {}
     };
     
-    soetl_byte m_reserved[sizeof(T) * T_COUNT + alignment];
+    thor_byte m_reserved[sizeof(T) * T_COUNT + alignment];
     freenode* m_head;
 };
 
-} // namespace soetl
+} // namespace thor
 
 #endif
 

@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * atomic_integer.h
@@ -8,13 +8,13 @@
  * type that matches the word size of the machine.
  */
 
-#ifndef SOETL_ATOMIC_INTEGER_H
-#define SOETL_ATOMIC_INTEGER_H
+#ifndef THOR_ATOMIC_INTEGER_H
+#define THOR_ATOMIC_INTEGER_H
 #pragma once
 
 #include "basetypes.h"
 
-namespace soetl
+namespace thor
 {
 
 template <typename T> class atomic_integer
@@ -26,8 +26,8 @@ public:
     typedef T& reference;
     typedef const T* const_pointer;
     typedef const T& const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
     // Constructors
     explicit atomic_integer();

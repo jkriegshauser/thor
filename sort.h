@@ -1,26 +1,26 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * sort.h
  *
- * ** SOETL INTERNAL FILE - NOT FOR APPLICATION USE **
+ * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
  *
  * This file contains STL-compatible sort algorithms and commonly used predicates.
  */
 
-#ifndef SOETL_SORT_H
-#define SOETL_SORT_H
+#ifndef THOR_SORT_H
+#define THOR_SORT_H
 #pragma once
 
-#ifndef SOETL_FUNCTION_H
+#ifndef THOR_FUNCTION_H
 #include "function.h"
 #endif
 
-#ifndef SOETL_TEMPORARY_BUFFER_H
+#ifndef THOR_TEMPORARY_BUFFER_H
 #include "temporary_buffer.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
 // sort() implementation (using heap sort). 
@@ -31,9 +31,9 @@ template <class T> less<T> __less_factory(T*)
 }
 
 template<class T, class RandomAccessIterator, class Compare>
-void __sort_inner(RandomAccessIterator first, soetl_diff_type i, soetl_diff_type count, Compare comp, T*)
+void __sort_inner(RandomAccessIterator first, thor_diff_type i, thor_diff_type count, Compare comp, T*)
 {
-    soetl_diff_type k = i * 2 + 1;
+    thor_diff_type k = i * 2 + 1;
 
     T save = *(first + i);
 
@@ -64,10 +64,10 @@ void __sort_internal(RandomAccessIterator first, RandomAccessIterator last, Comp
     // well optimized heap sort - special thanks to eternallyconfuzzled.com (Julienne Walker)
     //////////////////////////////////////////////////////////////////////////////////////////
 
-    soetl_diff_type sortCount = last - first;
-    SOETL_DEBUG_ASSERT(sortCount >= 0);
+    thor_diff_type sortCount = last - first;
+    THOR_DEBUG_ASSERT(sortCount >= 0);
 
-    soetl_diff_type i = sortCount / 2;
+    thor_diff_type i = sortCount / 2;
     while (i-- > 0)
     {
         __sort_inner(first, i, sortCount, comp, (T*)0);
@@ -75,7 +75,7 @@ void __sort_internal(RandomAccessIterator first, RandomAccessIterator last, Comp
 
     while (--sortCount > 0)
     {
-        soetl::swap(*first, *(first + sortCount));
+        thor::swap(*first, *(first + sortCount));
         __sort_inner(first, 0, sortCount, comp, (T*)0);
     }    
 }
@@ -85,7 +85,7 @@ void sort(RandomAccessIterator first, RandomAccessIterator last)
 {
     if (first != last)
     {
-        __sort_internal(first, last, __less_factory(SOETL_GET_VALUE_TYPE(first, RandomAccessIterator)), SOETL_GET_VALUE_TYPE(first, RandomAccessIterator));
+        __sort_internal(first, last, __less_factory(THOR_GET_VALUE_TYPE(first, RandomAccessIterator)), THOR_GET_VALUE_TYPE(first, RandomAccessIterator));
     }
 }
 
@@ -94,7 +94,7 @@ void sort(RandomAccessIterator first, RandomAccessIterator last, Compare comp)
 {
     if (first != last)
     {
-        __sort_internal(first, last, comp, SOETL_GET_VALUE_TYPE(first, RandomAccessIterator));
+        __sort_internal(first, last, comp, THOR_GET_VALUE_TYPE(first, RandomAccessIterator));
     }
 }
 
@@ -118,7 +118,7 @@ inline void __linear_insert(RandomAccessIterator first, RandomAccessIterator las
 {
     if (comp(val, *first))
     {
-        soetl::copy_backward(first, last, last + 1);
+        thor::copy_backward(first, last, last + 1);
         *first = val;
     }
     else
@@ -147,7 +147,7 @@ void __merge_sort_loop(RandomAccessIterator1 first, RandomAccessIterator1 last, 
 
     while (last - first >= two_step)
     {
-        result = soetl::merge(first, first + step_size, first + step_size, first + two_step, result, comp);
+        result = thor::merge(first, first + step_size, first + step_size, first + two_step, result, comp);
         first += two_step;
     }
     
@@ -157,7 +157,7 @@ void __merge_sort_loop(RandomAccessIterator1 first, RandomAccessIterator1 last, 
         step_size = diff;
     }
 
-    soetl::merge(first, first + step_size, first + step_size, last, result, comp);
+    thor::merge(first, first + step_size, first + step_size, last, result, comp);
 }
 
 const int __default_chunk_size = 7;
@@ -201,19 +201,19 @@ BidirectionalIterator1 __rotate_adaptive(BidirectionalIterator1 first,
 {
     if (len1 > len2 && len2 <= buffer_size)
     {
-        BidirectionalIterator2 buffer_end = soetl::copy(middle, last, buffer);
-        soetl::copy_backward(first, middle, last);
-        return soetl::copy(buffer, buffer_end, first);
+        BidirectionalIterator2 buffer_end = thor::copy(middle, last, buffer);
+        thor::copy_backward(first, middle, last);
+        return thor::copy(buffer, buffer_end, first);
     }
     else if (len1 <= buffer_size)
     {
-        BidirectionalIterator2 buffer_end = soetl::copy(first, middle, buffer);
-        soetl::copy(middle, last, first);
-        return soetl::copy_backward(buffer, buffer_end, last);
+        BidirectionalIterator2 buffer_end = thor::copy(first, middle, buffer);
+        thor::copy(middle, last, first);
+        return thor::copy_backward(buffer, buffer_end, last);
     }
     else
     {
-        return soetl::rotate(first, middle, last);
+        return thor::rotate(first, middle, last);
     }
 }
 
@@ -224,11 +224,11 @@ BidirectionalIterator3 __merge_backward(BidirectionalIterator1 first1, Bidirecti
 {
     if (first1 == last1)
     {
-        return soetl::copy_backward(first2, last2, result);
+        return thor::copy_backward(first2, last2, result);
     }
     if (first2 == last2)
     {
-        return soetl::copy_backward(first1, last1, result);
+        return thor::copy_backward(first1, last1, result);
     }
     --last1;
     --last2;
@@ -239,7 +239,7 @@ BidirectionalIterator3 __merge_backward(BidirectionalIterator1 first1, Bidirecti
             *--result = *last1;
             if (first1 == last1)
             {
-                return soetl::copy_backward(first2, ++last2, result);
+                return thor::copy_backward(first2, ++last2, result);
             }
             --last1;
         }
@@ -248,7 +248,7 @@ BidirectionalIterator3 __merge_backward(BidirectionalIterator1 first1, Bidirecti
             *--result = *last2;
             if (first2 == last2)
             {
-                return soetl::copy_backward(first1, ++last1, result);
+                return thor::copy_backward(first1, ++last1, result);
             }
             --last2;
         }
@@ -265,12 +265,12 @@ void __merge_adaptive(BidirectionalIterator first,
 {
     if (len1 <= len2 && len1 <= buffer_size)
     {
-        T* buffer_end = soetl::copy(first, middle, buffer);
-        soetl::merge(buffer, buffer_end, middle, last, first, comp);
+        T* buffer_end = thor::copy(first, middle, buffer);
+        thor::merge(buffer, buffer_end, middle, last, first, comp);
     }
     else if (len2 <= buffer_size)
     {
-        T* buffer_end = soetl::copy(middle, last, buffer);
+        T* buffer_end = thor::copy(middle, last, buffer);
         __merge_backward(first, middle, buffer, buffer_end, last, comp);
     }
     else
@@ -282,16 +282,16 @@ void __merge_adaptive(BidirectionalIterator first,
         if (len1 > len2)
         {
             len11 = len1 / 2;
-            soetl::advance(first_cut, len11);
-            second_cut = soetl::lower_bound(middle, last, *first_cut, comp);
-            len22 += soetl::distance(middle, second_cut);   
+            thor::advance(first_cut, len11);
+            second_cut = thor::lower_bound(middle, last, *first_cut, comp);
+            len22 += thor::distance(middle, second_cut);   
         }
         else
         {
             len22 = len2 / 2;
-            soetl::advance(second_cut, len22);
-            first_cut = soetl::upper_bound(first, middle, *second_cut, comp);
-            len11 += soetl::distance(first, first_cut);
+            thor::advance(second_cut, len22);
+            first_cut = thor::upper_bound(first, middle, *second_cut, comp);
+            len11 += thor::distance(first, first_cut);
         }
         BidirectionalIterator new_middle =
             __rotate_adaptive(first_cut, middle, second_cut, len1 - len11,
@@ -327,7 +327,7 @@ void stable_sort(RandomAccessIterator first, RandomAccessIterator last)
 {
     if (first != last)
     {
-        __stable_sort_internal(first, last, __less_factory(SOETL_GET_VALUE_TYPE(first, RandomAccessIterator)), SOETL_GET_VALUE_TYPE(first, RandomAccessIterator));
+        __stable_sort_internal(first, last, __less_factory(THOR_GET_VALUE_TYPE(first, RandomAccessIterator)), THOR_GET_VALUE_TYPE(first, RandomAccessIterator));
     }
 }
 
@@ -336,11 +336,11 @@ void stable_sort(RandomAccessIterator first, RandomAccessIterator last, Compare 
 {
     if (first != last)
     {
-        __stable_sort_internal(first, last, comp, SOETL_GET_VALUE_TYPE(first, RandomAccessIterator));
+        __stable_sort_internal(first, last, comp, THOR_GET_VALUE_TYPE(first, RandomAccessIterator));
     }
 }
 
-}; // namespace soetl
+}; // namespace thor
 
 #endif
 

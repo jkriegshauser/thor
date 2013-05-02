@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * function.h
@@ -6,11 +6,11 @@
  * This file defines several STL-compatible functors
  */
 
-#ifndef SOETL_FUNCTION_H
-#define SOETL_FUNCTION_H
+#ifndef THOR_FUNCTION_H
+#define THOR_FUNCTION_H
 #pragma once
 
-namespace soetl
+namespace thor
 {
 
 template <class Arg, class Result> class unary_function
@@ -74,7 +74,7 @@ template <class T> struct equal_to
     }
 };
 
-}; // namespace soetl
+}; // namespace thor
 
 #endif
 

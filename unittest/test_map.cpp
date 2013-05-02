@@ -5,7 +5,7 @@ template <class Key, class Value> bool test_map()
 {
     bool b = true;
 
-    typedef soetl::map<Key, Value> map;
+    typedef thor::map<Key, Value> map;
 
     map m;
     EXPECT_TRUE(m.begin() == m.end());
@@ -14,7 +14,7 @@ template <class Key, class Value> bool test_map()
     EXPECT_TRUE(m.empty());
 
     {
-        soetl::pair<map::iterator, bool> result = m.insert(map::value_type(Key(0), Value()));
+        thor::pair<map::iterator, bool> result = m.insert(map::value_type(Key(0), Value()));
         EXPECT_TRUE((*result.first).first == Key(0));
         EXPECT_TRUE((*result.first).second == Value());
         // (*result.first).first = Key(1); // Should fail to compile
@@ -49,7 +49,7 @@ template <class Key, class Value> bool test_map()
         EXPECT_TRUE(iter == m.end());
         iter = m.upper_bound(Key(0));
         EXPECT_TRUE(iter == m.end());
-        soetl::pair<map::const_iterator, map::const_iterator> result = m.equal_range(Key(0));
+        thor::pair<map::const_iterator, map::const_iterator> result = m.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -82,7 +82,7 @@ template <class Key, class Value> bool test_map()
         EXPECT_TRUE(iter == k.end());
         iter = k.upper_bound(Key(0));
         EXPECT_TRUE(iter == k.end());
-        soetl::pair<map::const_iterator, map::const_iterator> result = k.equal_range(Key(0));
+        thor::pair<map::const_iterator, map::const_iterator> result = k.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -124,12 +124,12 @@ template <class Key, class Value> bool test_map()
         {
             EXPECT_TRUE(Key(i) < (*u).first);
         }
-        soetl::pair<map::iterator, map::iterator> e = m.equal_range(Key(i));
+        thor::pair<map::iterator, map::iterator> e = m.equal_range(Key(i));
         EXPECT_TRUE(e.first == l);
         EXPECT_TRUE(e.second == u);
     }
 
-    soetl::size_type size = 0;
+    thor::size_type size = 0;
     Key last = Key();
     for (map::iterator iter(m.begin()); iter != m.end(); ++iter)
     {
@@ -193,7 +193,7 @@ template <class Key, class Value> bool test_multimap()
 {
     bool b = true;
 
-    typedef soetl::multimap<Key, Value> map;
+    typedef thor::multimap<Key, Value> map;
 
     map m;
     EXPECT_TRUE(m.begin() == m.end());
@@ -235,7 +235,7 @@ template <class Key, class Value> bool test_multimap()
         EXPECT_TRUE(iter == m.end());
         iter = m.upper_bound(Key(0));
         EXPECT_TRUE(iter == m.end());
-        soetl::pair<map::const_iterator, map::const_iterator> result = m.equal_range(Key(0));
+        thor::pair<map::const_iterator, map::const_iterator> result = m.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -268,7 +268,7 @@ template <class Key, class Value> bool test_multimap()
         EXPECT_TRUE(iter == k.end());
         iter = k.upper_bound(Key(0));
         EXPECT_TRUE(iter == k.end());
-        soetl::pair<map::const_iterator, map::const_iterator> result = k.equal_range(Key(0));
+        thor::pair<map::const_iterator, map::const_iterator> result = k.equal_range(Key(0));
         EXPECT_TRUE(result.first != result.second);
     }
 
@@ -311,12 +311,12 @@ template <class Key, class Value> bool test_multimap()
         {
             EXPECT_TRUE(Key(i) < (*u).first);
         }
-        soetl::pair<map::iterator, map::iterator> e = m.equal_range(Key(i));
+        thor::pair<map::iterator, map::iterator> e = m.equal_range(Key(i));
         EXPECT_TRUE(e.first == l);
         EXPECT_TRUE(e.second == u);
     }
 
-    soetl::size_type size = 0;
+    thor::size_type size = 0;
     Key last = Key();
     for (map::iterator iter(m.begin()); iter != m.end(); ++iter)
     {
@@ -382,7 +382,7 @@ TEST(test_map, test_map)
 
     // Test insert extensions
     {
-        typedef soetl::map<int, nocopy> map;
+        typedef thor::map<int, nocopy> map;
         map m;
         map::iterator i;
 
@@ -419,7 +419,7 @@ TEST(test_map, test_map)
 
     // Test insert extensions
     {
-        typedef soetl::multimap<int, nocopy> map;
+        typedef thor::multimap<int, nocopy> map;
         map m;
         map::iterator i;
 

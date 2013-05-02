@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * stack.h
@@ -7,18 +7,18 @@
  * Note that stack is not an actual container, it provides a subset of functionality for an underlying container
  */
 
-#ifndef SOETL_STACK_H
-#define SOETL_STACK_H
+#ifndef THOR_STACK_H
+#define THOR_STACK_H
 #pragma once
 
-#ifndef SOETL_VECTOR_H
+#ifndef THOR_VECTOR_H
 #include "vector.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
-// soetl extension: typically STL stacks are implemented with deque, but the default in this case is a vector
+// extension: typically STL stacks are implemented with deque, but the default in this case is a vector
 template <class T, class Sequence = vector<T> >
 class stack
 {
@@ -51,13 +51,13 @@ public:
 
     value_type& top()
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         return m_container.back();
     }
 
     const value_type& top() const
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         return m_container.back();
     }
     
@@ -68,7 +68,7 @@ public:
 
     void pop()
     {
-        SOETL_DEBUG_ASSERT(!empty());
+        THOR_DEBUG_ASSERT(!empty());
         m_container.pop_back();
     }
 

@@ -1,4 +1,4 @@
-/* SOETL - SOE Template Library
+/* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
  * hash_map.h
@@ -51,38 +51,38 @@
  *         * If sorted order is desired, consider map/multimap which have worse time characteristics
  */
 
-#ifndef SOETL_HASH_MAP_H
-#define SOETL_HASH_MAP_H
+#ifndef THOR_HASH_MAP_H
+#define THOR_HASH_MAP_H
 #pragma once
 
-#ifndef SOETL_HASHTABLE_H
+#ifndef THOR_HASHTABLE_H
 #include "hashtable.h"
 #endif
 
-#ifndef SOETL_FUNCTION_H
+#ifndef THOR_FUNCTION_H
 #include "function.h"
 #endif
 
-#ifndef SOETL_HASH_FUNCS_H
+#ifndef THOR_HASH_FUNCS_H
 #include "hash_funcs.h"
 #endif
 
-#ifndef SOETL_SORT_H
+#ifndef THOR_SORT_H
 #include "sort.h"
 #endif
 
-#ifndef SOETL_PAIR_H
+#ifndef THOR_PAIR_H
 #include "pair.h"
 #endif
 
-#ifndef SOETL_LIST_H
+#ifndef THOR_LIST_H
 #include "list.h"
 #endif
 
-namespace soetl
+namespace thor
 {
 
-// soetl::hash_map
+// thor::hash_map
 template<class Key, class Data, class HashFunc = hash<Key> > class hash_map
 {
 public:
@@ -100,8 +100,8 @@ public:
     typedef typename hashtable_type::const_pointer const_pointer;
     typedef typename hashtable_type::reference reference;
     typedef typename hashtable_type::const_reference const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
     typedef typename hashtable_type::iterator iterator;
     typedef typename hashtable_type::const_iterator const_iterator;
@@ -236,7 +236,7 @@ public:
     data_type& operator[](const key_type& k) { return (*insert(value_type(k)).first).second; }
 };
 
-// soetl::hash_multimap
+// thor::hash_multimap
 template<class Key, class Data, class HashFunc = hash<Key> > class hash_multimap
 {
 public:
@@ -254,8 +254,8 @@ public:
     typedef typename hashtable_type::const_pointer const_pointer;
     typedef typename hashtable_type::reference reference;
     typedef typename hashtable_type::const_reference const_reference;
-    typedef soetl_size_type size_type;
-    typedef soetl_diff_type difference_type;
+    typedef thor_size_type size_type;
+    typedef thor_diff_type difference_type;
 
     typedef typename hashtable_type::iterator iterator;
     typedef typename hashtable_type::const_iterator const_iterator;
@@ -399,13 +399,13 @@ template <class Key, class Data, class HashFunc> void swap(hash_multimap<Key, Da
     lhs.swap(rhs);
 }
 
-} // namespace soetl
+} // namespace thor
 
 // Global comparators
-template <class Key, class Data, class HashFunc> bool operator == (const soetl::hash_map<Key,Data,HashFunc>& lhs,
-                                                                   const soetl::hash_map<Key,Data,HashFunc>& rhs)
+template <class Key, class Data, class HashFunc> bool operator == (const thor::hash_map<Key,Data,HashFunc>& lhs,
+                                                                   const thor::hash_map<Key,Data,HashFunc>& rhs)
 {
-    typedef soetl::hash_map<Key,Data,HashFunc> hashmaptype;
+    typedef thor::hash_map<Key,Data,HashFunc> hashmaptype;
     if (!(lhs.size() == rhs.size()))
     {
         // Early out if size doesn't match
@@ -431,23 +431,23 @@ template <class Key, class Data, class HashFunc> bool operator == (const soetl::
     return true;
 }
 
-template <class Key, class Data, class HashFunc> bool operator != (const soetl::hash_map<Key,Data,HashFunc>& lhs,
-                                                                   const soetl::hash_map<Key,Data,HashFunc>& rhs)
+template <class Key, class Data, class HashFunc> bool operator != (const thor::hash_map<Key,Data,HashFunc>& lhs,
+                                                                   const thor::hash_map<Key,Data,HashFunc>& rhs)
 {
     return !(lhs == rhs);
 }
 
-template <class Key, class Data, class HashFunc> bool operator == (const soetl::hash_multimap<Key,Data,HashFunc>& lhs,
-                                                                   const soetl::hash_multimap<Key,Data,HashFunc>& rhs)
+template <class Key, class Data, class HashFunc> bool operator == (const thor::hash_multimap<Key,Data,HashFunc>& lhs,
+                                                                   const thor::hash_multimap<Key,Data,HashFunc>& rhs)
 {
-    typedef soetl::hash_multimap<Key,Data,HashFunc> hashmaptype;
+    typedef thor::hash_multimap<Key,Data,HashFunc> hashmaptype;
     if (!(lhs.size() == rhs.size()))
     {
         // Early out if size doesn't match
         return false;
     }
 
-    typedef soetl::list<typename hashmaptype::const_iterator, 64> listtype;
+    typedef thor::list<typename hashmaptype::const_iterator, 64> listtype;
     listtype l;
 
     typename hashmaptype::const_iterator iter(lhs.begin(true));
@@ -455,9 +455,9 @@ template <class Key, class Data, class HashFunc> bool operator == (const soetl::
     {
         // This is somewhat nightmarish.  There's nothing to guarantee the values for a given key are in the same order
         // in both hash_multimaps.  Therefore, we have a bit of an O(n^2) problem to verify.
-        soetl::pair<typename hashmaptype::const_iterator, typename hashmaptype::const_iterator> range = rhs.equal_range((*iter).first);
+        thor::pair<typename hashmaptype::const_iterator, typename hashmaptype::const_iterator> range = rhs.equal_range((*iter).first);
         // Convert to a vector of iterators
-        SOETL_DEBUG_ASSERT(l.empty());
+        THOR_DEBUG_ASSERT(l.empty());
         while (range.first != range.second)
         {
             l.push_back(range.first);
@@ -508,8 +508,8 @@ template <class Key, class Data, class HashFunc> bool operator == (const soetl::
     return true;
 }
 
-template <class Key, class Data, class HashFunc> bool operator != (const soetl::hash_multimap<Key,Data,HashFunc>& lhs,
-                                                                   const soetl::hash_multimap<Key,Data,HashFunc>& rhs)
+template <class Key, class Data, class HashFunc> bool operator != (const thor::hash_multimap<Key,Data,HashFunc>& lhs,
+                                                                   const thor::hash_multimap<Key,Data,HashFunc>& rhs)
 {
     return !(lhs == rhs);
 }
