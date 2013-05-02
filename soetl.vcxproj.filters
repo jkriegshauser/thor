@@ -1,0 +1,112 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Internal">
+      <UniqueIdentifier>{7341b705-fe86-40e9-af33-51e5722e10b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Headers">
+      <UniqueIdentifier>{f4ece352-3d11-4b5c-84a3-8478dd0f259a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Containers">
+      <UniqueIdentifier>{93dd9cda-9b9c-4c6d-a663-e1d94bb98263}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Atomic">
+      <UniqueIdentifier>{259d36a1-fdbb-4498-b138-9071356906ef}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Miscellaneous">
+      <UniqueIdentifier>{586fcf1b-64ee-4fb0-8fde-9155ba966072}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="basetypes.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="freelist.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="hash_funcs.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="hashtable.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="heap.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="memory.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="sort.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="swap.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="temporary_buffer.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="tree.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="typetraits.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="algorithm.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="function.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="iterator.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="pair.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="deque.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="embedded_hash_multimap.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="embedded_list.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="hash_map.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="hash_set.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="list.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="map.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="queue.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="set.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="stack.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="vector.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="atomic_integer.h">
+      <Filter>Atomic</Filter>
+    </ClInclude>
+    <ClInclude Include="win\atomic_integer_win.inl">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="basic_string.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="string_util.h">
+      <Filter>Miscellaneous</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
