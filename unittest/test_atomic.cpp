@@ -2,9 +2,9 @@
 
 #include "../atomic_integer.h"
 
-TEST(atomic, test_initial)
+template<typename T> void perform_test()
 {
-    typedef thor::atomic_integer<int> atomic_int;
+    typedef __declspec(align(8)) thor::atomic_integer<T> atomic_int;
     atomic_int i;
     EXPECT_TRUE(i == 0);
     EXPECT_TRUE(0 == i);
@@ -41,6 +41,26 @@ TEST(atomic, test_initial)
     EXPECT_TRUE(i == 10);
     EXPECT_TRUE(i.compare_exchange(5, 10) == 10);
     EXPECT_TRUE(i == 5);
+}
+
+TEST(atomic_integer, int)
+{
+    perform_test<int>();
+}
+
+TEST(atomic_integer, short)
+{
+    perform_test<short>();
+}
+
+TEST(atomic_integer, char)
+{
+    perform_test<char>();
+}
+
+TEST(atomic_integer, __int64)
+{
+    perform_test<__int64>();
 }
 
 // TODO: Thread test

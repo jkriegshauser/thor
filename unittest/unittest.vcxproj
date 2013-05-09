@@ -99,8 +99,11 @@
     <ClCompile Include="test_hashset.cpp" />
     <ClCompile Include="test_list.cpp" />
     <ClCompile Include="test_map.cpp" />
+    <ClCompile Include="test_ref_counted.cpp" />
     <ClCompile Include="test_set.cpp" />
     <ClCompile Include="test_string.cpp" />
+    <ClCompile Include="test_system.cpp" />
+    <ClCompile Include="test_thread.cpp" />
     <ClCompile Include="test_vector.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -109,6 +112,9 @@
   <ItemGroup>
     <ProjectReference Include="..\gtest-1.6.0\msvc\gtest.vcxproj">
       <Project>{c8f6c172-56f2-4e76-b5fa-c3b423b31be7}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\thor.vcxproj">
+      <Project>{c904ff4c-024a-4fd0-ae89-dbd10655a372}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

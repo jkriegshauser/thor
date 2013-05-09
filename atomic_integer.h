@@ -5,7 +5,8 @@
  *
  * This file defines a number where operations performed against
  * it are threadsafe. It is valid to define it for any integer
- * type that matches the word size of the machine.
+ * type that is 8-, 16-, 32- or 64-bits. Using the word-size of
+ * the machine is most efficient.
  */
 
 #ifndef THOR_ATOMIC_INTEGER_H

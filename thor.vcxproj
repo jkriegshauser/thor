@@ -62,26 +62,35 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <Optimization>Disabled</Optimization>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
       <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="atomic_integer.h" />
     <ClInclude Include="basetypes.h" />
+    <ClInclude Include="debug.h" />
     <ClInclude Include="freelist.h" />
     <ClInclude Include="hash_funcs.h" />
     <ClInclude Include="hashtable.h" />
     <ClInclude Include="heap.h" />
     <ClInclude Include="memory.h" />
+    <ClInclude Include="policy.h" />
+    <ClInclude Include="ref_counted.h" />
     <ClInclude Include="sort.h" />
     <ClInclude Include="basic_string.h" />
     <ClInclude Include="string_util.h" />
     <ClInclude Include="swap.h" />
+    <ClInclude Include="system.h" />
     <ClInclude Include="temporary_buffer.h" />
+    <ClInclude Include="thread.h" />
     <ClInclude Include="tree.h" />
     <ClInclude Include="typetraits.h" />
     <ClInclude Include="algorithm.h" />
@@ -100,6 +109,16 @@
     <ClInclude Include="stack.h" />
     <ClInclude Include="vector.h" />
     <ClInclude Include="win\atomic_integer_win.inl" />
+    <ClInclude Include="win\interlocked_win.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="win\thread_base_win.inl" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="basic_string.cpp" />
+    <ClCompile Include="win\debug_win.cpp" />
+    <ClCompile Include="win\system_win.cpp" />
+    <ClCompile Include="win\thread_impl_win.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

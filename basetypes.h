@@ -21,11 +21,13 @@
 #ifdef _MSC_VER
 #define THOR_TYPENAME typename
 #define THOR_ALIGN_OF(type) __alignof(type)
+#define THOR_ALIGN(align_, declaration_) __declspec(align(align_)) declaration_
 
 #pragma warning(disable:4324) // warning: structure was padded due to __declspec(align())
 #else
 #define THOR_TYPENAME
 #define THOR_ALIGN_OF(type) __alignof__(type)
+#define THOR_ALIGN(align_, declaration_) declaration_ __attribute__ ((aligned (align_)))
 #endif
 
 #include <stddef.h>
@@ -33,6 +35,17 @@
 typedef size_t        thor_size_type;
 typedef ptrdiff_t     thor_diff_type;
 typedef unsigned char thor_byte;
+
+typedef unsigned __int8     byte;
+typedef unsigned   int      uint;
+typedef unsigned __int8     uint8;
+typedef unsigned __int16    uint16;
+typedef unsigned __int32    uint32;
+typedef unsigned __int64    uint64;
+typedef signed   __int8     int8;
+typedef signed   __int16    int16;
+typedef signed   __int32    int32;
+typedef signed   __int64    int64;
 
 namespace thor
 {
@@ -46,8 +59,7 @@ enum { THOR_GUARANTEED_ALIGNMENT = (2 * sizeof(thor_size_type)) };
 
 #ifndef THOR_ASSERT
     #ifdef THOR_DEBUG
-        #include <assert.h>
-        #define THOR_ASSERT(expr) assert(expr)
+        #define THOR_ASSERT(expr) (void)((!!(expr))||(__debugbreak(), 1))
     #else
         #define THOR_ASSERT(expr) static_cast<void>(0)
     #endif
@@ -75,6 +87,11 @@ inline int SuppressWarning( int i ) { return i; }
 #else
 #define THOR_DEBUG_INIT_MEM(__addr, __bytes, __pattern) static_cast<void>(0)
 #endif
+
+#define THOR_DECLARE_NOCOPY(__class) \
+    private: \
+    __class(const __class&); \
+    __class& operator = (const __class&)
 
 // Block some specific warnings
 #ifdef _MSC_VER

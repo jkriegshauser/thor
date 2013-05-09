@@ -1,12 +1,9 @@
 /* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
- * memory.h
+ * string_util.h
  *
- * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
- *
- * This file defines memory functions required by THOR containers. It is not
- * intended for use outside of THOR.
+ * This file defines general-purpose string functions.
  */
 
 #ifndef THOR_STRING_UTIL_H

@@ -7,49 +7,10 @@
  */
 
 #include "../atomic_integer.h"
-
-#include <intrin.h>
-
-// Definitions from intrin.h reproduced here so as to not carry intrin.h and windows.h everywhere.
-extern "C" {
-long __cdecl _InterlockedIncrement(long volatile *);
-long __cdecl _InterlockedDecrement(long volatile *);
-long _InterlockedCompareExchange (long volatile *, long, long);
-long _InterlockedExchange(long volatile *, long);
-long _InterlockedExchangeAdd(long volatile *, long);
-};
-#pragma intrinsic(_InterlockedIncrement)
-#pragma intrinsic(_InterlockedDecrement)
-#pragma intrinsic(_InterlockedCompareExchange)
-#pragma intrinsic(_InterlockedExchange)
-#pragma intrinsic(_InterlockedExchangeAdd)
+#include "interlocked_win.h"
 
 namespace thor
 {
-
-namespace
-{
-
-template<typename T> struct convert_long
-{
-    static volatile long* as_longp(volatile T& t)
-    {
-        THOR_COMPILETIME_ASSERT(sizeof(long) == sizeof(T), InvalidSizeAssumption);
-        return (volatile long*)(&t);
-    }
-
-    static long as_long(const T& t)
-    {
-        return *(long*)(&t);
-    }
-
-    static T as_type(long l)
-    {
-        return *(T*)(&l);
-    }
-};
-
-}
 
 template<typename T> atomic_integer<T>::atomic_integer()
 : integer_(0)
@@ -61,14 +22,12 @@ template<typename T> atomic_integer<T>::atomic_integer()
 template<typename T> atomic_integer<T>::atomic_integer(const T t)
 : integer_(t)
 {
-    THOR_COMPILETIME_ASSERT(sizeof(long) == sizeof(T), InvalidSizeAssumption);
     THOR_DEBUG_ASSERT(((thor_size_type)(&integer_) & (sizeof(T) - 1)) == 0); // Ensure we're properly aligned
 }
 
 template<typename T> atomic_integer<T>::atomic_integer(const atomic_integer& rhs)
 : integer_(rhs.integer_)
 {
-    THOR_COMPILETIME_ASSERT(sizeof(long) == sizeof(T), InvalidSizeAssumption);
     THOR_DEBUG_ASSERT(((thor_size_type)(&integer_) & (sizeof(T) - 1)) == 0); // Ensure we're properly aligned
 }
 
@@ -92,27 +51,27 @@ template<typename T> T atomic_integer<T>::operator = (const atomic_integer& rhs)
     
 template<typename T> T atomic_integer<T>::operator -- ()
 {
-    typedef convert_long<T> cvt;
-    return cvt::as_type(_InterlockedDecrement(cvt::as_longp(integer_)));
+    typedef internal::interlocked<T> interlocked;
+    return interlocked::decrement(&integer_);
 }
 
 template<typename T> T atomic_integer<T>::operator -- (int)
 {
-    typedef convert_long<T> cvt;
-    T t = cvt::as_type(_InterlockedDecrement(cvt::as_longp(integer_)));
+    typedef internal::interlocked<T> interlocked;
+    T t = interlocked::decrement(&integer_);
     return ++t;
 }
 
 template<typename T> T atomic_integer<T>::operator ++ ()
 {
-    typedef convert_long<T> cvt;
-    return cvt::as_type(_InterlockedIncrement(cvt::as_longp(integer_)));
+    typedef internal::interlocked<T> interlocked;
+    return interlocked::increment(&integer_);
 }
 
 template<typename T> T atomic_integer<T>::operator ++ (int)
 {
-    typedef convert_long<T> cvt;
-    T t = cvt::as_type(_InterlockedIncrement(cvt::as_longp(integer_)));
+    typedef internal::interlocked<T> interlocked;
+    T t = interlocked::increment(&integer_);
     return --t;
 }
     
@@ -135,14 +94,14 @@ template<typename T> T atomic_integer<T>::get() const
 
 template<typename T> T atomic_integer<T>::exchange(const T rhs)
 {
-    typedef convert_long<T> cvt;
-    return cvt::as_type(_InterlockedExchange(cvt::as_longp(integer_), cvt::as_long(rhs)));
+    typedef internal::interlocked<T> interlocked;
+    return interlocked::exchange(&integer_, rhs);
 }
 
 template<typename T> T atomic_integer<T>::compare_exchange(const T rhs, const T comp)
 {
-    typedef convert_long<T> cvt;
-    return cvt::as_type(_InterlockedCompareExchange(cvt::as_longp(integer_), cvt::as_long(rhs), cvt::as_long(comp)));
+    typedef internal::interlocked<T> interlocked;
+    return interlocked::compare_exchange(&integer_, rhs, comp);
 }
 
 };

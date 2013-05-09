@@ -10,11 +10,14 @@
     <Filter Include="Containers">
       <UniqueIdentifier>{93dd9cda-9b9c-4c6d-a663-e1d94bb98263}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Atomic">
-      <UniqueIdentifier>{259d36a1-fdbb-4498-b138-9071356906ef}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Miscellaneous">
       <UniqueIdentifier>{586fcf1b-64ee-4fb0-8fde-9155ba966072}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Concurrency">
+      <UniqueIdentifier>{259d36a1-fdbb-4498-b138-9071356906ef}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Internal\win">
+      <UniqueIdentifier>{85c1c9a5-c6d5-402d-9f21-b4b615c049fe}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -97,10 +100,7 @@
       <Filter>Containers</Filter>
     </ClInclude>
     <ClInclude Include="atomic_integer.h">
-      <Filter>Atomic</Filter>
-    </ClInclude>
-    <ClInclude Include="win\atomic_integer_win.inl">
-      <Filter>Internal</Filter>
+      <Filter>Concurrency</Filter>
     </ClInclude>
     <ClInclude Include="basic_string.h">
       <Filter>Containers</Filter>
@@ -108,5 +108,45 @@
     <ClInclude Include="string_util.h">
       <Filter>Miscellaneous</Filter>
     </ClInclude>
+    <ClInclude Include="ref_counted.h">
+      <Filter>Miscellaneous</Filter>
+    </ClInclude>
+    <ClInclude Include="win\atomic_integer_win.inl">
+      <Filter>Internal\win</Filter>
+    </ClInclude>
+    <ClInclude Include="policy.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
+    <ClInclude Include="thread.h">
+      <Filter>Concurrency</Filter>
+    </ClInclude>
+    <ClInclude Include="system.h">
+      <Filter>Miscellaneous</Filter>
+    </ClInclude>
+    <ClInclude Include="debug.h">
+      <Filter>Miscellaneous</Filter>
+    </ClInclude>
+    <ClInclude Include="win\interlocked_win.h">
+      <Filter>Internal\win</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="win\thread_base_win.inl">
+      <Filter>Internal\win</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="win\thread_impl_win.cpp">
+      <Filter>Internal\win</Filter>
+    </ClCompile>
+    <ClCompile Include="win\debug_win.cpp">
+      <Filter>Internal\win</Filter>
+    </ClCompile>
+    <ClCompile Include="win\system_win.cpp">
+      <Filter>Internal\win</Filter>
+    </ClCompile>
+    <ClCompile Include="basic_string.cpp">
+      <Filter>Internal</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

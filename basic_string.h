@@ -1,7 +1,7 @@
 /* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
- * string.h
+ * basic_string.h
  *
  * This file defines an STL-compatible string container
  *
@@ -14,8 +14,8 @@
  * - works as a holder for literal/external strings
  */
 
-#ifndef THOR_STRING_H
-#define THOR_STRING_H
+#ifndef THOR_BASIC_STRING_H
+#define THOR_BASIC_STRING_H
 #pragma once
 
 #ifndef THOR_ITERATOR_H
@@ -502,6 +502,23 @@ private:
 typedef basic_string<char> string;
 typedef basic_string<wchar_t> wstring;
 
+// UTF-8 to/from wchar_t support:
+string  wide_to_utf8(const wchar_t* s);
+string  wide_to_utf8(const wstring& str);
+bool    wide_to_utf8(const wchar_t* s, string& out);
+bool    wide_to_utf8(const wstring& str, string& out);
+wstring utf8_to_wide(const char* s);
+wstring utf8_to_wide(const string& str);
+bool    utf8_to_wide(const char* s, wstring& out);
+bool    utf8_to_wide(const string& str, wstring& out);
+
+bool    utf8_is_valid(const char* s);
+bool    utf8_is_valid(const string& str);
+size_type wide_length(const char* s);
+size_type wide_length(const string& str);
+size_type utf8_length(const wchar_t* s);
+size_type utf8_length(const wstring& str);
+
 ///////////////////////////////////////////////////////////////////////////////
 // Inline implementations
 ///////////////////////////////////////////////////////////////////////////////
@@ -615,7 +632,7 @@ template<typename T> void basic_string<T>::resize(size_type n)
         }
         else
         {
-            typetraits<T>::range_copy(elements_ + size_, elements_ + n, T(0));
+            typetraits<T>::range_copy(elements_ + size_, elements_ + n + 1, T(0));
             size_ = n;
         }
     }
@@ -1975,6 +1992,65 @@ template<typename T> int basic_string<T>::compare_i(size_type pos, size_type len
         return len < n ? -1 : 1;
     }
     return v;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+
+inline string wide_to_utf8(const wchar_t* s)
+{
+    string outstr;
+    bool b = wide_to_utf8(s, outstr);
+    THOR_DEBUG_ASSERT(b); THOR_UNUSED(b);
+    return outstr;
+}
+
+inline string wide_to_utf8(const wstring& str)
+{
+    string outstr;
+    bool b = wide_to_utf8(str.c_str(), outstr);
+    THOR_DEBUG_ASSERT(b); THOR_UNUSED(b);
+    return outstr;
+}
+
+inline bool wide_to_utf8(const wstring& str, string& out)
+{
+    return wide_to_utf8(str.c_str(), out);
+}
+
+inline wstring utf8_to_wide(const char* s)
+{
+    wstring outstr;
+    bool b = utf8_to_wide(s, outstr);
+    THOR_DEBUG_ASSERT(b); THOR_UNUSED(b);
+    return outstr;
+}
+
+inline wstring utf8_to_wide(const string& str)
+{
+    wstring outstr;
+    bool b = utf8_to_wide(str.c_str(), outstr);
+    THOR_DEBUG_ASSERT(b); THOR_UNUSED(b);
+    return outstr;
+}
+
+inline bool utf8_to_wide(const string& str, wstring& out)
+{
+    return utf8_to_wide(str.c_str(), out);
+}
+
+inline bool utf8_is_valid(const string& str)
+{
+    return utf8_is_valid(str.c_str());
+}
+
+inline size_type wide_length(const string& str)
+{
+    return wide_length(str.c_str());
+}
+
+inline size_type utf8_length(const wstring& str)
+{
+    return utf8_length(str.c_str());
 }
 
 ///////////////////////////////////////////////////////////////////////////////
