@@ -103,6 +103,24 @@ template <class T> size_type __hashstring(T *s)
     return hash;
 }
 
+template <class T> size_type __hashstring(T *s, size_type len)
+{
+    // Jenkins One-at-a-time hash function
+    size_type hash = 0;
+    const T* end = s + len;
+    while (s < end)
+    {
+        hash += *s;
+        hash += (hash << 10);
+        hash ^= (hash >> 6);
+        s++;
+    }
+    hash += (hash << 3);
+    hash ^= (hash >> 11);
+    hash += (hash << 15);
+    return hash;
+}
+
 // String types specialization
 template <> struct hash<char*>
 {

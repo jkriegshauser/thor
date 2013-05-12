@@ -42,6 +42,10 @@
 #include "algorithm.h"
 #endif
 
+#ifndef THOR_HASH_FUNCS_H
+#include "hash_funcs.h"
+#endif
+
 namespace thor
 {
 
@@ -2231,6 +2235,17 @@ template<typename T, thor_size_type T_SIZE> void basic_string<T, T_SIZE>::free(t
         baseclass::free(data);
     }
 }
+
+///////////////////////////////////////////////////////////////////////////////
+// Hash functions
+///////////////////////////////////////////////////////////////////////////////
+template<typename T_CHAR, size_type T_SIZE> struct hash<basic_string<T_CHAR, T_SIZE> >
+{
+    size_type operator () (const basic_string<T_CHAR, T_SIZE>& str) const
+    {
+        return __hashstring(str.c_str(), str.length());
+    }
+};
 
 } // namespace thor
 

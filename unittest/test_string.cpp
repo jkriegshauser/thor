@@ -357,6 +357,14 @@ template <typename string> void string_test()
         EXPECT_EQ(43, s.rfind_i(string::value_type('G'), s.length() - 2));
     }
     // TODO: Compare
+
+
+    // Hash test
+    thor::hash<string> strhash;
+    const thor::size_type expected = thor::hash<const string::value_type*>()(STR("This is a test"));
+    string s(STR("This is a test"));
+    const thor::size_type actual = strhash(s);
+    EXPECT_EQ(expected, actual);
 }
 
 TEST(strings, c_string)

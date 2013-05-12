@@ -3,11 +3,8 @@
  *
  * embedded_hash_multimap.h
  *
- * ** THOR INTERNAL FILE - NOT FOR APPLICATION USE **
- *
- * This file defines a dynamic hashtable to be used as a base for hashtable-type containers
- *
- * NOTE: Do not use hashtable directly.  Instead use one of the following implementations: hash_map, hash_multimap, hash_set, hash_multiset
+ * This file defines a hash_multimap variant that uses a link node embedded in the
+ * stored class (T).
  */
 
 #ifndef THOR_EMBEDDED_HASH_MULTIMAP_H
@@ -45,16 +42,16 @@ template <class Key, class T, embedded_hash_multimap_link<Key, T> T::*LINK, clas
 //
 // embedded_hash_multimap_link
 //
-template <class Key, class T> class embedded_hash_multimap_link
+template <typename Key, typename T> class embedded_hash_multimap_link
 {
-    // No copy
-    embedded_hash_multimap_link(const embedded_hash_multimap_link&);
-    embedded_hash_multimap_link& operator = (const embedded_hash_multimap_link&);
+    THOR_DECLARE_NOCOPY(embedded_hash_multimap_link);
 
     enum { alignment = memory::align_selector<Key>::alignment };
 
 public:
-    typedef Key key_type;
+    typedef Key         key_type;
+    typedef T           value_type;
+    typedef value_type* pointer;
 
     embedded_hash_multimap_link()
 #ifdef THOR_DEBUG
@@ -69,23 +66,22 @@ public:
     bool is_contained() const { return listnext != 0; }
 
     // Functions to retrieve the key
-    Key& key() { return *(Key*)memory::align_forward<alignment>(keybuf); }
-    const Key& key() const { return *(Key*)memory::align_forward<alignment>(keybuf); }
+    const key_type& key() const { return *(const key_type*)memory::align_forward<alignment>(keybuf); }
 
 #if 0
 protected:
-    template <class Key, class T, embedded_hash_multimap_link<T> T::*LINK, class HashFunc> friend class embedded_hash_multimap;
+    typedef embedded_hash_multimap_link<key_type, value_type> selftype;
+    template <typename key_type, typename value_type, selftype value_type::*LINK, typename HashFunc> friend class embedded_hash_multimap;
 #endif
 
-    T* listnext;
-    T* listprev;
-    T* hashnext;
-    T* hashprev;
+    pointer listnext;
+    pointer listprev;
+    pointer hashnext;
+    pointer hashprev;
 
     void verify_free() const
     {
-        THOR_ASSERT(!is_contained());
-        THOR_DEBUG_ASSERT(owner == 0);
+        verify_owner(0);
     }
 
     void clear(bool destroy = true)
@@ -93,7 +89,7 @@ protected:
         if (listnext != 0 && destroy)
         {
             // Destruct the key
-            key().~Key();
+            const_cast<key_type&>(key()).~key_type();
         }
         hashval = 0;
         listnext = listprev = hashnext = hashprev = 0;
@@ -102,17 +98,17 @@ protected:
     }
 
     // The key is implemented as a buffer so that it is not constructed until necessary
-    thor_byte keybuf[sizeof(Key) + alignment];
+    thor_byte keybuf[sizeof(key_type) + alignment];
     thor_size_type hashval;
 
 #ifdef THOR_DEBUG
-    const Key& keydebug;
+    const key_type& keydebug;
     void* owner;
     void set_owner(void* o) { owner = o; }
     void verify_owner(void* o) const
     {
         THOR_DEBUG_ASSERT(owner == o);
-        THOR_DEBUG_ASSERT(is_contained());
+        THOR_DEBUG_ASSERT(is_contained() == (owner != 0));
     }
 #else
     void set_owner(void*) {}
@@ -122,28 +118,23 @@ protected:
 
 template<typename Key, typename T, embedded_hash_multimap_link<Key, T> T::*LINK, typename HashFunc = hash<Key> > class embedded_hash_multimap
 {
-    // No copy
-    embedded_hash_multimap(const embedded_hash_multimap&);
-    embedded_hash_multimap& operator = (const embedded_hash_multimap&);
-
+    THOR_DECLARE_NOCOPY(embedded_hash_multimap);
 public:
-    typedef Key key_type;
-    //typedef T data_type;
-    //typedef pair<const key_type&, data_type&> value_type;
-    typedef T value_type;
-    typedef HashFunc hasher;
-    typedef value_type* pointer;
-    typedef const value_type* const_pointer;
-    typedef value_type& reference;
-    typedef const value_type& const_reference;
-    typedef thor_size_type size_type;
-    typedef thor_diff_type difference_type;
+    typedef Key                 key_type;
+    typedef T                   value_type;
+    typedef HashFunc            hasher;
+    typedef value_type*         pointer;
+    typedef const value_type*   const_pointer;
+    typedef value_type&         reference;
+    typedef const value_type&   const_reference;
+    typedef thor_size_type      size_type;
+    typedef thor_diff_type      difference_type;
 
     typedef embedded_hash_multimap_link<Key, T> link_type;
 
     struct iterator_base : public iterator_type<bidirectional_iterator_tag, value_type>
     {
-        T* m_node;
+        pointer m_node;
         enum mode
         {
             mode_list,
@@ -151,9 +142,9 @@ public:
         } m_mode;
 #ifdef THOR_DEBUG
         const embedded_hash_multimap* m_owner;
-        iterator_base(T* n, mode m, const embedded_hash_multimap* o) : m_node(n), m_mode(m), m_owner(o) {}
+        iterator_base(pointer n, mode m, const embedded_hash_multimap* o) : m_node(n), m_mode(m), m_owner(o) {}
 #else
-        iterator_base(T* n, mode m, const embedded_hash_multimap*) : m_node(n), m_mode(m) {}
+        iterator_base(pointer n, mode m, const embedded_hash_multimap*) : m_node(n), m_mode(m) {}
 #endif
 
         void verify_not_end() const { THOR_DEBUG_ASSERT(m_owner->terminator() != m_node); }
@@ -183,7 +174,7 @@ public:
         typedef typename iterator_base::mode mode;
 
         fwd_iterator() : iterator_base(0, mode_list, 0) {}
-        fwd_iterator(T* n, mode m, const embedded_hash_multimap* o) : iterator_base(n, m, o) {}
+        fwd_iterator(pointer n, mode m, const embedded_hash_multimap* o) : iterator_base(n, m, o) {}
         fwd_iterator(const nonconst_iterator& i) : iterator_base(i) {}
         selftype&  operator = (const nonconst_iterator& i)  { iterator_base::operator = (i); return *this; }
         reference  operator * ()  const                     { verify_not_end(); return *m_node; }
@@ -193,7 +184,7 @@ public:
         selftype&  operator ++ ()     /* ++iterator */      {                    incr(); return *this; }
         selftype   operator ++ (int)  /* iterator++ */      { selftype n(*this); incr(); return n; }
 
-        const Key& key() const { return (m_node->*LINK).key(); }
+        const key_type& key() const { verify_not_end(); return (m_node->*LINK).key(); }
     };
 
     template<typename Traits> class rev_iterator : public iterator_base
@@ -206,7 +197,7 @@ public:
         typedef typename iterator_base::mode mode;
 
         rev_iterator() : iterator_base(0, mode_list, 0) {}
-        rev_iterator(T* n, mode m, const embedded_hash_multimap* o) : iterator_base(n, m, o) {}
+        rev_iterator(pointer n, mode m, const embedded_hash_multimap* o) : iterator_base(n, m, o) {}
         rev_iterator(const nonconst_iterator& i) : iterator_base(i) {}
         selftype&  operator = (const nonconst_iterator& i)  { iterator_base::operator = (i); return *this; }
         reference  operator * ()  const                     { verify_not_end(); return *m_node; }
@@ -216,7 +207,7 @@ public:
         selftype&  operator ++ ()     /* ++iterator */      {                    decr(); return *this; }
         selftype   operator ++ (int)  /* iterator++ */      { selftype n(*this); decr(); return n; }
 
-        const Key& key() const { return (m_node->*LINK).key(); }
+        const key_type& key() const { verify_not_end(); return (m_node->*LINK).key(); }
     };
 
     typedef fwd_iterator<nonconst_traits<value_type> > iterator;
@@ -243,10 +234,10 @@ public:
 
     ~embedded_hash_multimap()
     {
-        // Should be empty at destruction time
+        // Should be empty at destruction time since we don't own the elements
         THOR_DEBUG_ASSERT(empty());
         remove_all();
-        memory::align_alloc<T*>::free(m_root.m_buckets);
+        memory::align_alloc<value_type*>::free(m_root.m_buckets);
     }
     
     // iteration
@@ -346,7 +337,7 @@ public:
         rhs.set_owner(&rhs);
     }
 
-    iterator insert(const key_type& k, T* p)
+    iterator insert(const key_type& k, pointer p)
     {
         THOR_DEBUG_ASSERT(p != 0);
         internal_insert(terminator(), k, p);
@@ -372,7 +363,7 @@ public:
         }
     }
 
-    void move(T* which, iterator pos)
+    void move(pointer which, iterator pos)
     {
         THOR_DEBUG_ASSERT(which != terminator());
         link(which).verify_owner(this);
@@ -393,14 +384,14 @@ public:
         }
     }
 
-    T* remove(iterator pos)
+    pointer remove(iterator pos)
     {
         verify_iterator(pos);
         pos.verify_not_end();
         return internal_remove(pos.m_node);
     }
 
-    T* remove(T* pos)
+    pointer remove(pointer pos)
     {
         THOR_DEBUG_ASSERT(pos != 0);
         THOR_ASSET(pos != terminator());
@@ -408,7 +399,7 @@ public:
         return internal_remove(pos);
     }
 
-    template <class Pred> void remove(T* pos, Pred pred)
+    template <class Pred> void remove(pointer pos, Pred pred)
     {
         pred(remove(pos));
     }
@@ -418,14 +409,14 @@ public:
         delete remove(pos);
     }
 
-    void remove_delete(T* pos)
+    void remove_delete(pointer pos)
     {
         delete remove(pos);
     }
 
     size_type remove(const key_type& k)
     {
-        T* node = internal_find(k);
+        pointer node = internal_find(k);
         if (node == terminator())
         {
             return 0;
@@ -434,7 +425,7 @@ public:
         size_type erasecount = 0;
         do 
         {
-            T* next = link(node).hashnext;
+            pointer next = link(node).hashnext;
             internal_remove(node);
             node = next;
             ++erasecount;
@@ -447,7 +438,7 @@ public:
 
     template <class Pred> void remove(const key_type& k, Pred pred)
     {
-        T* node = internal_find(k);
+        pointer node = internal_find(k);
         if (node == terminator())
         {
             return 0;
@@ -455,7 +446,7 @@ public:
 
         do
         {
-            T* next = link(node).hashnext;
+            pointer next = link(node).hashnext;
             pred(internal_remove(node));
             node = next;
         } while (node != terminator() && k == link(node).key());
@@ -465,7 +456,7 @@ public:
 
     size_type remove_delete(const key_type& k)
     {
-        T* node = internal_find(k);
+        pointer node = internal_find(k);
         if (node == terminator())
         {
             return 0;
@@ -474,7 +465,7 @@ public:
         size_type erasecount = 0;
         do
         {
-            T* next = link(node).hashnext;
+            pointer next = link(node).hashnext;
             delete internal_remove(node);
             node = next;
             ++erasecount;
@@ -507,18 +498,18 @@ public:
 
     void remove_all()
     {
-        T* p = m_root.m_listhead;
+        pointer p = m_root.m_listhead;
         m_root.m_listhead = m_root.m_listtail = terminator();
         m_root.m_hashhead = m_root.m_hashtail = terminator();
         while (p != m_root.m_listtail)
         {
-            T* next = link(p).listnext;
+            pointer next = link(p).listnext;
             link(p).clear();
             p = next;
         }
 
         // clean up the buckets
-        memory::align_alloc<T*>::free(m_root.m_buckets);
+        memory::align_alloc<value_type*>::free(m_root.m_buckets);
         m_root.m_buckets = 0;
         m_root.m_bucket_count = 0;
         m_root.m_size = 0;
@@ -526,19 +517,19 @@ public:
 
     void delete_all()
     {
-        T* p = m_root.m_listhead;
+        pointer p = m_root.m_listhead;
         m_root.m_listhead = m_root.m_listtail =
         m_root.m_hashhead = m_root.m_hashtail = terminator();
         while (p != m_root.m_listtail)
         {
-            T* next = link(p).listnext;
+            pointer next = link(p).listnext;
             link(p).clear();
             delete p;
             p = next;
         }
 
         // clean up all the buckets
-        memory::align_alloc<T*>::free(m_root.m_buckets);
+        memory::align_alloc<value_type*>::free(m_root.m_buckets);
         m_root.m_buckets = 0;
         m_root.m_bucket_count = 0;
         m_root.m_size = 0;
@@ -564,7 +555,7 @@ public:
     
     size_type count(const key_type& k) const
     {
-        T* node = internal_find(k);
+        pointer node = internal_find(k);
         if (node == terminator())
         {
             return 0;
@@ -582,7 +573,7 @@ public:
 
     pair<const_iterator, const_iterator> equal_range(const key_type& k, size_type* count = 0) const
     {
-        T* first = internal_find(k);
+        pointer first = internal_find(k);
         if (first == terminator())
         {
             if (count != 0)
@@ -593,7 +584,7 @@ public:
         }
 
         size_type localcount = 1;
-        T* last = link(first).hashnext;
+        pointer last = link(first).hashnext;
         while (last != terminator() && k == link(last).key())
         {
             last = link(last).hashnext;
@@ -610,7 +601,7 @@ public:
 
     pair<iterator, iterator> equal_range(const key_type& k, size_type* count = 0)
     {
-        T* first = internal_find(k);
+        pointer first = internal_find(k);
         if (first == terminator())
         {
             if (count != 0)
@@ -621,7 +612,7 @@ public:
         }
 
         size_type localcount = 1;
-        T* last = link(first).hashnext;
+        pointer last = link(first).hashnext;
         while (last != terminator() && k == link(last).key())
         {
             last = link(last).hashnext;
@@ -637,20 +628,20 @@ public:
     }
 
 private:
-    T* internal_insert(T* listwhere, const Key& k, T* p)
+    pointer internal_insert(pointer listwhere, const key_type& k, pointer p)
     {
         link(p).verify_free();
 
         link_type& l = link(p);
 
         // Construct the copy of the key
-        new (&l.key()) Key(k);
+        new (&const_cast<key_type&>(l.key())) key_type(k);
 
         resize(size() + 1);
         const size_type hashval = hash_funct()(k);
         const size_type bucket = bucket_index(hashval);
-        T*& b = m_root.m_buckets[bucket];
-        T* iter = terminator();
+        pointer& b = m_root.m_buckets[bucket];
+        pointer iter = terminator();
         if (b != 0)
         {
             iter = b;
@@ -716,23 +707,23 @@ private:
             THOR_DEBUG_ASSERT((bc & (bc-1))==0); // assure power of two
 
             // Build the larger bucket array
-            memory::align_alloc<T*>::free(m_root.m_buckets);
-            m_root.m_buckets = memory::align_alloc<T*>::alloc(bc);
+            memory::align_alloc<value_type*>::free(m_root.m_buckets);
+            m_root.m_buckets = memory::align_alloc<value_type*>::alloc(bc);
             m_root.m_bucket_count = bc;
-            typetraits<T*>::range_construct(m_root.m_buckets, m_root.m_buckets + bc);
+            typetraits<value_type*>::range_construct(m_root.m_buckets, m_root.m_buckets + bc);
 
             // Walk backwards. This will cause items within buckets to stay in the same order
-            T* node = m_root.m_hashtail;
+            pointer node = m_root.m_hashtail;
 
             // Reset the root node so that we can rebuild the list
             m_root.m_hashhead = m_root.m_hashtail = terminator();
             while (node != terminator())
             {
-                T* prev = link(node).hashprev;
+                pointer prev = link(node).hashprev;
 
                 // Current item may be at a new bucket index
-                T*& b = m_root.m_buckets[ bucket_index(link(node).hashval) ];
-                T* insertnode = b != 0 ? b : m_root.m_hashhead /*newroot.m_head*/;
+                pointer& b = m_root.m_buckets[ bucket_index(link(node).hashval) ];
+                pointer  insertnode = b != 0 ? b : m_root.m_hashhead /*newroot.m_head*/;
 
                 // Always add to the front of the bucket or, if bucket is empty, the entire list
                 link(node).hashprev = link(insertnode).hashprev;
@@ -746,13 +737,13 @@ private:
         }
     }
 
-    T* internal_find(const Key& k) const
+    pointer internal_find(const key_type& k) const
     {
         if (bucket_count() != 0)
         {
             const size_type hashval = hash_funct()(k);
             const size_type bucket = bucket_index(hashval);
-            T* node = m_root.m_buckets[bucket];
+            pointer node = m_root.m_buckets[bucket];
             if (node)
             {
                 do
@@ -780,7 +771,7 @@ private:
         return terminator();
     }
 
-    T* internal_remove(T* n)
+    pointer internal_remove(pointer n)
     {
         link_type& l = link(n);
         link(l.hashprev).hashnext = l.hashnext;
@@ -790,7 +781,7 @@ private:
         l.clear();
 
         const size_type bucket = bucket_index(l.hashval);
-        T*& b = m_root.m_buckets[bucket];
+        pointer& b = m_root.m_buckets[bucket];
         if (b == n)
         {
             if (l.hashnext == terminator() || bucket_index(link(l.hashnext).hashval) != bucket)
@@ -807,17 +798,17 @@ private:
         return n;
     }
 
-    T* terminator() const
+    pointer terminator() const
     {
-        return (T*)((thor_byte*)&m_root.m_listhead - THOR_OFFSET_OF(T, *LINK));
+        return (pointer)((thor_byte*)&m_root.m_listhead - THOR_OFFSET_OF(T, *LINK));
     }
 
-    static link_type& link(T* p)
+    static link_type& link(pointer p)
     {
         return p->*LINK;
     }
 
-    static const link_type& link(const T* p)
+    static const link_type& link(const_pointer p)
     {
         return p->*LINK;
     }
@@ -841,16 +832,16 @@ private:
     struct empty_member_opt : public hasher
     {
         // The first four members of this structure must match embedded_hash_multimap_link
-        T* m_listhead;
-        T* m_listtail;
-        T* m_hashhead;
-        T* m_hashtail;
+        pointer m_listhead;
+        pointer m_listtail;
+        pointer m_hashhead;
+        pointer m_hashtail;
 
-        T** m_buckets;
+        value_type** m_buckets;
         size_type m_bucket_count;
         size_type m_size;
 
-        empty_member_opt(T* term) :
+        empty_member_opt(pointer term) :
             hasher(),
             m_listhead(term),
             m_listtail(term),
@@ -866,7 +857,7 @@ private:
             THOR_COMPILETIME_ASSERT(THOR_OFFSET_OF(link_type, hashprev) == (THOR_OFFSET_OF(empty_member_opt, m_hashtail) - THOR_OFFSET_OF(empty_member_opt, m_listhead)), IncorrectOffset4);
         }
 
-        empty_member_opt(T* term, const hasher& h) :
+        empty_member_opt(pointer term, const hasher& h) :
             hasher(h),
             m_listhead(term),
             m_listtail(term),

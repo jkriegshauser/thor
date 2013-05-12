@@ -1,22 +1,11 @@
 #include "test_common.h"
 #include "../embedded_hash_multimap.h"
 
-#include <string>
+#include "../basic_string.h"
 
 using namespace thor;
 
-namespace thor
-{
-    template <> struct hash<std::string>
-    {
-        thor::size_type operator () (const std::string& key) const
-        {
-            return thor::__hashstring(key.c_str());
-        }
-    };
-}
-
-template <class Key, class T, embedded_hash_multimap_link<Key, T> T::*LINK> void test_emmap()
+template <class Key, class T, embedded_hash_multimap_link<Key, T> T::*LINK> void test_ehmmap()
 {
     typedef embedded_hash_multimap<Key, T, LINK> map;
 
@@ -38,10 +27,10 @@ struct MyMultimapTest
 private:
     char c[100];
 public:
-    embedded_hash_multimap_link<std::string, MyMultimapTest> link;
+    embedded_hash_multimap_link<thor::basic_string<char>, MyMultimapTest> link;
 };
 
-TEST(test_emmap, test_emmap)
+TEST(test_ehmmap, test_ehmmap)
 {
-    test_emmap<std::string, MyMultimapTest, &MyMultimapTest::link>();
+    test_ehmmap<string, MyMultimapTest, &MyMultimapTest::link>();
 }

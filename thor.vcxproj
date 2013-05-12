@@ -77,13 +77,19 @@
     <ClInclude Include="atomic_integer.h" />
     <ClInclude Include="basetypes.h" />
     <ClInclude Include="debug.h" />
+    <ClInclude Include="embedded_multimap.h" />
     <ClInclude Include="freelist.h" />
     <ClInclude Include="hash_funcs.h" />
     <ClInclude Include="hashtable.h" />
     <ClInclude Include="heap.h" />
+    <ClInclude Include="math_util.h" />
     <ClInclude Include="memory.h" />
+    <ClInclude Include="mutex.h" />
+    <ClInclude Include="named_mutex.h" />
+    <ClInclude Include="named_semaphore.h" />
     <ClInclude Include="policy.h" />
     <ClInclude Include="ref_counted.h" />
+    <ClInclude Include="semaphore.h" />
     <ClInclude Include="sort.h" />
     <ClInclude Include="basic_string.h" />
     <ClInclude Include="string_util.h" />
@@ -112,11 +118,18 @@
     <ClInclude Include="win\interlocked_win.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="win\mutex_win.inl" />
+    <None Include="win\named_mutex_win.inl" />
+    <None Include="win\semaphore_win.inl" />
     <None Include="win\thread_base_win.inl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="basic_string.cpp" />
     <ClCompile Include="win\debug_win.cpp" />
+    <ClCompile Include="win\mutex_win.cpp" />
+    <ClCompile Include="win\named_mutex_win.cpp" />
+    <ClCompile Include="win\named_semaphore_win.cpp" />
+    <ClCompile Include="win\semaphore_win.cpp" />
     <ClCompile Include="win\system_win.cpp" />
     <ClCompile Include="win\thread_impl_win.cpp" />
   </ItemGroup>

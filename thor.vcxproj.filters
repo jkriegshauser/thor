@@ -129,9 +129,36 @@
     <ClInclude Include="win\interlocked_win.h">
       <Filter>Internal\win</Filter>
     </ClInclude>
+    <ClInclude Include="embedded_multimap.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
+    <ClInclude Include="mutex.h">
+      <Filter>Concurrency</Filter>
+    </ClInclude>
+    <ClInclude Include="named_mutex.h">
+      <Filter>Concurrency</Filter>
+    </ClInclude>
+    <ClInclude Include="semaphore.h">
+      <Filter>Concurrency</Filter>
+    </ClInclude>
+    <ClInclude Include="math_util.h">
+      <Filter>Miscellaneous</Filter>
+    </ClInclude>
+    <ClInclude Include="named_semaphore.h">
+      <Filter>Concurrency</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="win\thread_base_win.inl">
+      <Filter>Internal\win</Filter>
+    </None>
+    <None Include="win\mutex_win.inl">
+      <Filter>Internal\win</Filter>
+    </None>
+    <None Include="win\named_mutex_win.inl">
+      <Filter>Internal\win</Filter>
+    </None>
+    <None Include="win\semaphore_win.inl">
       <Filter>Internal\win</Filter>
     </None>
   </ItemGroup>
@@ -147,6 +174,18 @@
     </ClCompile>
     <ClCompile Include="basic_string.cpp">
       <Filter>Internal</Filter>
+    </ClCompile>
+    <ClCompile Include="win\mutex_win.cpp">
+      <Filter>Internal\win</Filter>
+    </ClCompile>
+    <ClCompile Include="win\named_mutex_win.cpp">
+      <Filter>Internal\win</Filter>
+    </ClCompile>
+    <ClCompile Include="win\semaphore_win.cpp">
+      <Filter>Internal\win</Filter>
+    </ClCompile>
+    <ClCompile Include="win\named_semaphore_win.cpp">
+      <Filter>Internal\win</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

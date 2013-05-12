@@ -84,8 +84,19 @@ template <size_type T_ALIGN> inline thor_byte* align_forward(thor_byte* p)
     return (thor_byte*)(((size_type)p + (T_ALIGN-1)) & ~(T_ALIGN-1));
 }
 
+template <size_type T_ALIGN> inline const thor_byte* align_forward(const thor_byte* p)
+{
+    THOR_COMPILETIME_ASSERT((T_ALIGN & (T_ALIGN-1)) == 0, NotPowerOf2);
+    return (const thor_byte*)(((size_type)p + (T_ALIGN-1)) & ~(T_ALIGN-1));
+}
+
 // Specialization for zero: does nothing
 template <> inline thor_byte* align_forward<0>(thor_byte* p)
+{
+    return p;
+}
+
+template <> inline const thor_byte* align_forward<0>(const thor_byte* p)
 {
     return p;
 }
