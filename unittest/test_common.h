@@ -250,7 +250,7 @@ bool test_insert(const T1& t1, const T2& t2, const T3& t3, const T4& t4, const T
     EXPECT_TRUE(c.size() == 12);
     b &= v(c);
 
-    c.insert(++c.begin(), 5U, Container::value_type(t1));
+    c.insert(++c.begin(), Container::size_type(5), Container::value_type(t1));
     EXPECT_TRUE(c.size() == 17);
     b &= v(c);
 

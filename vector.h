@@ -67,7 +67,7 @@
 namespace thor
 {
 
-template <typename T, thor_size_type T_PREALLOC = 0> class vector;
+template <typename T, unsigned T_PREALLOC = 0> class vector;
 
 // Specialization for the base vector that does no preallocation.
 template <typename T> class vector<T, 0>

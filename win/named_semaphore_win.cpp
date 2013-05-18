@@ -30,8 +30,8 @@ named_semaphore::named_semaphore(const char* name, size_type released /*=0*/, si
     utf8_to_wide(name, temp);
     set_debug_name(temp.c_str());
     temp.insert(0, L"Global\\"); // Use Global namespace
-    LONG maximumCount = (LONG)thor::math::clamp(max_count, 0U, (size_type)MAX_LONG);
-    LONG initialCount = (LONG)thor::math::clamp(released,  0U, (size_type)maximumCount);
+    LONG maximumCount = (LONG)thor::math::clamp<size_type>(max_count, 0U, MAX_LONG);
+    LONG initialCount = (LONG)thor::math::clamp<size_type>(released,  0U, maximumCount);
     handle_ = ::CreateSemaphoreW(NULL, initialCount, maximumCount, temp.c_str());
     THOR_ASSERT(handle_);
 }
@@ -43,8 +43,8 @@ named_semaphore::named_semaphore(const wchar_t* name, size_type released /*=0*/,
     basic_string<wchar_t, 256> temp;
     temp.format(L"Global\\%s", name);
     set_debug_name(name);
-    LONG maximumCount = (LONG)thor::math::clamp(max_count, 0U, (size_type)MAX_LONG);
-    LONG initialCount = (LONG)thor::math::clamp(released,  0U, (size_type)maximumCount);
+    LONG maximumCount = (LONG)thor::math::clamp<size_type>(max_count, 0U, MAX_LONG);
+    LONG initialCount = (LONG)thor::math::clamp<size_type>(released,  0U, maximumCount);
     handle_ = ::CreateSemaphoreW(NULL, initialCount, maximumCount, temp.c_str());
     THOR_ASSERT(handle_);
 }
@@ -66,7 +66,7 @@ bool named_semaphore::try_wait()
 
 bool named_semaphore::release(size_type count /*=1*/)
 {
-    LONG releaseCount = (LONG)thor::math::clamp(count, 0U, (size_type)MAX_LONG);
+    LONG releaseCount = (LONG)thor::math::clamp<size_type>(count, 0U, MAX_LONG);
     return ::ReleaseSemaphore(handle_, releaseCount, 0) == TRUE;
 }
 

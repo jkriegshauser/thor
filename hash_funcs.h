@@ -145,37 +145,39 @@ template <> struct hash<const wchar_t*>
 // 64-bit POD type specializations
 template <> struct hash< long long >
 {
-    size_type operator () ( long long t ) const
+    size_type operator () (long long t) const
     {
-        THOR_COMPILETIME_ASSERT( sizeof(t) == 8, InvalidSizeAssumption );
-        if ( THOR_SUPPRESS_WARNING((sizeof(t)/sizeof(size_type)) == 2) )
+        THOR_COMPILETIME_ASSERT(sizeof(t) == 8, InvalidSizeAssumption);
+        THOR_COMPILETIME_ASSERT((sizeof(t)/sizeof(size_type)) <= 2, InvalidSizeAssumption2);
+        if (THOR_SUPPRESS_WARNING(sizeof(size_type) == 4))
         {
             // 64-bit t, 32-bit size_t
-            return ((size_type)( t ) & (size_type)-1) ^ (size_type)( t >> (sizeof(size_type) * 8) );
+            return (size_type(t) & size_type(-1)) ^ size_type(t >> 32);
         }
         else 
         {
             // Both t and size_t are 64-bit
-            THOR_ASSERT( sizeof(size_type) == sizeof(t) );
-            return (size_type)t;
+            THOR_ASSERT(sizeof(size_type) == sizeof(t));
+            return size_type(t);
         }
     }
 };
 
 template <> struct hash< unsigned long long >
 {
-    size_type operator () ( unsigned long long t ) const
+    size_type operator () (unsigned long long t) const
     {
-        THOR_COMPILETIME_ASSERT( sizeof(t) == 8, InvalidSizeAssumption );
-        if ( THOR_SUPPRESS_WARNING((sizeof(t)/sizeof(size_type)) == 2) )
+        THOR_COMPILETIME_ASSERT(sizeof(t) == 8, InvalidSizeAssumption);
+        THOR_COMPILETIME_ASSERT((sizeof(t)/sizeof(size_type)) <= 2, InvalidSizeAssumption2);
+        if (THOR_SUPPRESS_WARNING(sizeof(size_type) == 4))
         {
             // 64-bit t, 32-bit size_t
-            return ((size_type)( t ) & (size_type)-1) ^ (size_type)( t >> (sizeof(size_type) * 8) );
+            return (size_type(t) & size_type(-1)) ^ size_type(t >> 32);
         }
         else 
         {
             // Both t and size_t are 64-bit
-            THOR_ASSERT( sizeof(size_type) == sizeof(t) );
+            THOR_ASSERT(sizeof(size_type) == sizeof(t));
             return (size_type)t;
         }
     }

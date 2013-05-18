@@ -84,10 +84,10 @@ template <class T> bool test_deque()
     D4.erase(++D4.begin(), D4.begin() + 258);
     D4.erase(D4.end() - 258, --D4.end());
     D4.insert(D4.begin() + 2, D2.begin(), D2.end());
-    D4.insert(D4.end() - 2, 258U, T());
+    D4.insert(D4.end() - 2, deque::size_type(258), T());
     D4.erase(D4.end() - 257, D4.end());
 
-    D4.insert(D4.begin() + 1000, 2U, T());
+    D4.insert(D4.begin() + 1000, deque::size_type(2), T());
 
     EXPECT_TRUE(verify_size(D4));
     EXPECT_TRUE(((++D4.begin()) - (--D4.end())) == -(deque::difference_type)(D4.size()-2));

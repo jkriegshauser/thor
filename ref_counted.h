@@ -85,12 +85,13 @@ public:
     typedef const T& const_reference;
 
     explicit ref_pointer() : value_(0) {}
-    ref_pointer(pointer value) : value_(value) { if (value_) value_->add_ref(); }
+    ref_pointer(pointer value, bool addref = true) : value_(value) { if (value_ && addref) value_->add_ref(); }
     ref_pointer(const ref_pointer& rhs) : value_(rhs.value_) { if (value_) value_->add_ref(); }
     template <class U> ref_pointer(const ref_pointer<U>& rhs) : value_(rhs.value_) { if (value_) value_->add_ref(); }
     
     ~ref_pointer() { if (value_) value_->release(); value_ = 0; }
 
+    ref_pointer& operator = (reference value) { return assign(&value, false); }
     ref_pointer& operator = (pointer value) { return assign(value); }
     ref_pointer& operator = (const ref_pointer& rhs) { return assign(rhs.value_); }
     template <class U> ref_pointer& operator = (const ref_pointer<U>& rhs) { return assign(rhs.value_); }
@@ -103,9 +104,9 @@ public:
     operator       pointer ()       { return value_; }
     operator const_pointer () const { return value_; }
 
-    ref_pointer& assign(pointer value)
+    ref_pointer& assign(pointer value, bool addref = true)
     {
-        if (value)
+        if (value && addref)
         {
             value->add_ref();
         }

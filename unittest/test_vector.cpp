@@ -138,7 +138,7 @@ template <class T, unsigned T_PREALLOC> bool test_vector()
         EXPECT_TRUE(v1.size() == v.size() + 1);
         v1.insert(v1.end(), v.begin(), v.end());
         EXPECT_TRUE(v1.size() == 2 * v.size() + 1);
-        v1.insert(v1.end(), 2U, T());
+        v1.insert(v1.end(), vec::size_type(2), T());
         EXPECT_TRUE(v1.size() == 2 * v.size() + 3);
         v1.erase(v1.begin());
         EXPECT_TRUE(v1.size() == 2 * v.size() + 2);

@@ -147,6 +147,9 @@
     <ClInclude Include="named_semaphore.h">
       <Filter>Concurrency</Filter>
     </ClInclude>
+    <ClInclude Include="priority_queue.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="win\thread_base_win.inl">

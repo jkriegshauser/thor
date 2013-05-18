@@ -23,8 +23,8 @@ namespace thor
 semaphore::semaphore(size_type released /*=0*/, size_type max_count /*=size_type(-1)*/)
 {
     THOR_COMPILETIME_ASSERT(MAX_LONG > 0 && (MAX_LONG + 1) < 0, InvalidAssumption);
-    LONG maximumCount = (LONG)thor::math::clamp(max_count, 0U, (size_type)MAX_LONG);
-    LONG initialCount = (LONG)thor::math::clamp(released,  0U, (size_type)maximumCount);
+    LONG maximumCount = (LONG)thor::math::clamp<size_type>(max_count, 0U, MAX_LONG);
+    LONG initialCount = (LONG)thor::math::clamp<size_type>(released,  0U, maximumCount);
     handle_ = ::CreateSemaphoreW(NULL, initialCount, maximumCount, NULL);
     THOR_ASSERT(handle_);
 }
@@ -47,7 +47,7 @@ bool semaphore::try_wait()
 
 bool semaphore::release(size_type count /*=1*/)
 {
-    LONG releaseCount = (LONG)thor::math::clamp(count, 0U, (size_type)MAX_LONG);
+    LONG releaseCount = (LONG)thor::math::clamp<size_type>(count, 0U, MAX_LONG);
     return ::ReleaseSemaphore(handle_, releaseCount, 0) == TRUE;
 }
 
