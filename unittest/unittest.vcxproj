@@ -148,6 +148,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="test_algorithms.cpp" />
     <ClCompile Include="test_atomic.cpp" />
+    <ClCompile Include="test_bitset.cpp" />
     <ClCompile Include="test_deque.cpp" />
     <ClCompile Include="test_embedded_hash_multimap.cpp" />
     <ClCompile Include="test_embedded_list.cpp" />

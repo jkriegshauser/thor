@@ -1,9 +1,9 @@
 /* THOR - THOR Template Library
  * Joshua M. Kriegshauser
  *
- * win/atomic_integer_win.inl
+ * win/interlocked_win.h
  *
- * Windows atomic_integer implmentation
+ * Windows interlocked wrapper implmentation
  */
 
 #ifndef THOR_INTERLOCKED_WIN_H

@@ -117,6 +117,7 @@
   <ItemGroup>
     <ClInclude Include="atomic_integer.h" />
     <ClInclude Include="basetypes.h" />
+    <ClInclude Include="bitset.h" />
     <ClInclude Include="debug.h" />
     <ClInclude Include="embedded_multimap.h" />
     <ClInclude Include="freelist.h" />

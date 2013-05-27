@@ -13,7 +13,9 @@
 #define THOR_ATOMIC_INTEGER_H
 #pragma once
 
+#ifndef THOR_BASETYPES_H
 #include "basetypes.h"
+#endif
 
 namespace thor
 {

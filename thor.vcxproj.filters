@@ -150,6 +150,9 @@
     <ClInclude Include="priority_queue.h">
       <Filter>Containers</Filter>
     </ClInclude>
+    <ClInclude Include="bitset.h">
+      <Filter>Containers</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="win\thread_base_win.inl">
