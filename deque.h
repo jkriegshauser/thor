@@ -405,6 +405,13 @@ public:
         clear();
     }
 
+    template <class InputIterator> void assign(InputIterator first, InputIterator last)
+    {
+        // TODO: This could probably be done better (re-use existing nodes, etc)
+        clear();
+        insert(end(), first, last);
+    }
+
     deque& operator = (const deque& D)
     {
         clear();
@@ -445,6 +452,16 @@ public:
     }
 
     const T& operator [] (size_type n) const
+    {
+        return *element(n);
+    }
+
+    T& at(size_type n)
+    {
+        return *element(n);
+    }
+
+    const T& at(size_type n) const
     {
         return *element(n);
     }
