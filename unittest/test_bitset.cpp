@@ -126,6 +126,18 @@ template<unsigned N> void test_bitset()
         test.set(count - 1);
         EXPECT_TRUE(test.test(0));
         EXPECT_TRUE(test.test(count - 1));
+
+        bitset test2(0);
+        test2.set(0);
+        test2.set(count - 1);
+        test2.rotate_left(1);
+        EXPECT_EQ(2, test2.count());
+        EXPECT_TRUE(test2.test(count - 1));
+        EXPECT_TRUE(test2.test(count - 2));
+        test2.rotate_right(2);
+        EXPECT_EQ(2, test2.count());
+        EXPECT_TRUE(test2.test(0));
+        EXPECT_TRUE(test2.test(1));
     }
 }
 

@@ -119,6 +119,8 @@ public:
 	bitset& set(size_type n, int val = 1);
 	bitset& reset(size_type n);
 	bitset& flip(size_type n);
+    bitset& rotate_left(size_type n);
+    bitset& rotate_right(size_type n);
 	size_type size() const;
 	size_type count() const;
 	bool any() const;
@@ -277,35 +279,14 @@ template<unsigned N> bitset<N>& bitset<N>::operator |= (const bitset& rhs)
 	{
 		// resize to match rhs
 		ensure(rhs.size());
+    }
 
-		// must ensure that we only perform the operation on the number of bits in rhs
-		const size_type leftover = rhs.size() % bits_per_size_type;
-		size_type iters = rhs.size() / bits_per_size_type;
-
-        vector_type::iterator iter(data_.begin());
-        vector_type::const_iterator rhsiter(rhs.data_.begin());
-		for (;
-			 iters != 0;
-			 ++iter, ++rhsiter, --iters)
-		{
-			*iter |= *rhsiter;
-		}
-
-		if (leftover > 0)
-		{
-			const size_type mask = *rhsiter & ~((size_type(1) << (bits_per_size_type - leftover)) - 1);
-			*iter |= mask;
-		}
-	}
-	else
+    vector_type::const_iterator rhsiter(rhs.data_.begin());
+	for (vector_type::iterator iter(data_.begin());
+			iter != data_.end();
+			++iter, ++rhsiter)
 	{
-        vector_type::const_iterator rhsiter(rhs.data_.begin());
-		for (vector_type::iterator iter(data_.begin());
-			 iter != data_.end();
-			 ++iter, ++rhsiter)
-		{
-			*iter |= *rhsiter;
-		}
+		*iter |= *rhsiter;
 	}
     check_remainder();
 	return *this;
@@ -317,35 +298,14 @@ template<unsigned N> bitset<N>& bitset<N>::operator ^= (const bitset& rhs)
 	{
 		// resize to match rhs
 		ensure(rhs.size());
+    }
 
-		// must ensure that we only perform the operation on the number of bits in rhs
-		const size_type leftover = rhs.size() % bits_per_size_type;
-		size_type iters = rhs.size() / bits_per_size_type;
-
-        vector_type::iterator iter(data_.begin());
-        vector_type::const_iterator rhsiter(rhs.data_.begin());
-		for (;
-			 iters != 0;
-			 ++iter, ++rhsiter, --iters)
-		{
-			*iter ^= *rhsiter;
-		}
-
-		if (leftover > 0)
-		{
-			const size_type mask = *rhsiter & ~((size_type(1) << (bits_per_size_type - leftover)) - 1);
-			*iter ^= mask;
-		}
-	}
-	else
+    vector_type::const_iterator rhsiter(rhs.data_.begin());
+	for (vector_type::iterator iter(data_.begin());
+			iter != data_.end();
+			++iter, ++rhsiter)
 	{
-        vector_type::const_iterator rhsiter(rhs.data_.begin());
-		for (vector_type::iterator iter(data_.begin());
-			 iter != data_.end();
-			 ++iter, ++rhsiter)
-		{
-			*iter ^= *rhsiter;
-		}
+		*iter ^= *rhsiter;
 	}
     check_remainder();
 	return *this;
@@ -514,6 +474,32 @@ template<unsigned N> bitset<N>& bitset<N>::flip(size_type n)
     return *this;
 }
 
+template<unsigned N> bitset<N>& bitset<N>::rotate_left(size_type n)
+{
+    n %= size();
+    if (n == 0) return *this;
+
+    // Simple; non-optimal
+    bitset b1(*this), b2(*this);
+    b1 <<= n, b2 >>= (size() - n);
+    b1 |= b2;
+    b1.data_.swap(data_);
+    return *this;
+}
+
+template<unsigned N> bitset<N>& bitset<N>::rotate_right(size_type n)
+{
+    n %= size();
+    if (n == 0) return *this;
+
+    // Simple; non-optimal
+    bitset b1(*this), b2(*this);
+    b1 >>= n, b2 <<= (size() - n);
+    b1 |= b2;
+    b1.data_.swap(data_);
+    return *this;
+}
+
 template<unsigned N> typename bitset<N>::size_type bitset<N>::size() const
 {
     THOR_ASSERT(bitsize == bitsize_ || bitsize == 0);
@@ -563,6 +549,7 @@ template<unsigned N> bool bitset<N>::all() const
                 const size_type mask = ~remainder_mask();
                 return (*iter & mask) == mask;
             }
+            return false;
         }
     }
     return true;
