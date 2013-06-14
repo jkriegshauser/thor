@@ -22,12 +22,13 @@
 #define THOR_TYPENAME typename
 #define THOR_ALIGN_OF(type) __alignof(type)
 #define THOR_ALIGN(align_, declaration_) __declspec(align(align_)) declaration_
-
+#define THOR_NOTHROW throw()
 #pragma warning(disable:4324) // warning: structure was padded due to __declspec(align())
 #else
 #define THOR_TYPENAME
 #define THOR_ALIGN_OF(type) __alignof__(type)
 #define THOR_ALIGN(align_, declaration_) declaration_ __attribute__ ((aligned (align_)))
+#define THOR_NOTHROW /*nothrow for linux does nothing currently*/
 #endif
 
 #include <stddef.h>
