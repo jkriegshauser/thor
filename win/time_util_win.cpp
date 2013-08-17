@@ -2,6 +2,8 @@
 
 #include "../atomic_integer.h"
 
+#include "../thread_local.h"
+
 #define WIN32_EXTRA_LEAN 1
 #include <Windows.h>
 
@@ -48,20 +50,24 @@ seconds seconds_now() THOR_NOTHROW
 
 milliseconds milliseconds_now() THOR_NOTHROW
 {
-    DWORD l, now = timeGetTime();
+    DWORD now = timeGetTime();
 
-    // Atomically set last=now where l contains the last known value of last
-    do {
-        l = ms_last.get();
-    } while (ms_last.compare_exchange(now, l) != l);
+    // If we successfully updated ms_last to the now value, we can add the difference to ms_val.
+    // If not, another thread beat us to it, so just use the ms_last value
+    DWORD l = ms_last.get();
+    if (now > l && ms_last.compare_exchange(now, l) == l)
+    {
+        uint64 newval = (ms_val += (now - l));
+        THOR_UNUSED(newval);
+        THOR_ASSERT(newval == uint64(now));
+    }
 
     if (l == 0)
     {
-        // First call; set timer resolution high
+        // First call; set timer resolution high (1ms)
         timeBeginPeriod(1);
     }
 
-    ms_val += (now - l);
     return milliseconds(ms_val.get());
 }
 

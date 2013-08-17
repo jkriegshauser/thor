@@ -177,6 +177,9 @@
     <ClInclude Include="atomic_pointer.h">
       <Filter>Concurrency</Filter>
     </ClInclude>
+    <ClInclude Include="thread_local.h">
+      <Filter>Concurrency</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="win\thread_base_win.inl">
@@ -192,6 +195,12 @@
       <Filter>Internal\win</Filter>
     </None>
     <None Include="time_util.inl">
+      <Filter>Internal</Filter>
+    </None>
+    <None Include="win\thread_local_base_win.inl">
+      <Filter>Internal\win</Filter>
+    </None>
+    <None Include="thread_local.inl">
       <Filter>Internal</Filter>
     </None>
   </ItemGroup>
@@ -224,6 +233,9 @@
       <Filter>Miscellaneous</Filter>
     </ClCompile>
     <ClCompile Include="win\time_util_win.cpp">
+      <Filter>Internal\win</Filter>
+    </ClCompile>
+    <ClCompile Include="win\thread_local_win.cpp">
       <Filter>Internal\win</Filter>
     </ClCompile>
   </ItemGroup>

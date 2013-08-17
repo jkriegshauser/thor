@@ -196,6 +196,7 @@
     <ClInclude Include="system.h" />
     <ClInclude Include="temporary_buffer.h" />
     <ClInclude Include="thread.h" />
+    <ClInclude Include="thread_local.h" />
     <ClInclude Include="time_util.h" />
     <ClInclude Include="tree.h" />
     <ClInclude Include="typetraits.h" />
@@ -218,11 +219,13 @@
     <ClInclude Include="win\interlocked_win.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="thread_local.inl" />
     <None Include="time_util.inl" />
     <None Include="win\mutex_win.inl" />
     <None Include="win\named_mutex_win.inl" />
     <None Include="win\semaphore_win.inl" />
     <None Include="win\thread_base_win.inl" />
+    <None Include="win\thread_local_base_win.inl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="base64.cpp" />
@@ -234,6 +237,7 @@
     <ClCompile Include="win\semaphore_win.cpp" />
     <ClCompile Include="win\system_win.cpp" />
     <ClCompile Include="win\thread_impl_win.cpp" />
+    <ClCompile Include="win\thread_local_win.cpp" />
     <ClCompile Include="win\time_util_win.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

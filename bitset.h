@@ -655,7 +655,7 @@ template<unsigned N> template<class Ch> void bitset<N>::from_string(const basic_
 			{
 				mask = size_type(1) << (bits_per_size_type - 1);
 				++iter;
-                THOR_ASSERT(iter != data_.end());
+                THOR_ASSERT(iter != data_.end() || c == end);
 			}
 		} while (c < end);
 	}
