@@ -74,6 +74,26 @@ template<typename T> T atomic_integer<T>::operator ++ (int)
     T t = interlocked::increment(&integer_);
     return --t;
 }
+
+template<typename T> T atomic_integer<T>::operator += (T rhs)
+{
+    typedef internal::interlocked<T> interlocked;
+    T old;
+    do {
+        old = integer_;
+    } while (interlocked::compare_exchange(&integer_, old + rhs, old) != old);
+    return old + rhs;
+}
+
+template<typename T> T atomic_integer<T>::operator -= (T rhs)
+{
+    typedef internal::interlocked<T> interlocked;
+    T old;
+    do {
+        old = integer_;
+    } while (interlocked::compare_exchange(&integer_, old - rhs, old) != old);
+    return old - rhs;
+}
     
 template<typename T> atomic_integer<T>::operator T () const
 {

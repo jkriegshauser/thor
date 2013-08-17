@@ -115,7 +115,7 @@ protected:
     }
 #else
     void set_owner(void*) {}
-    void verify_owner(void*) {}
+    void verify_owner(void*) const {}
 #endif
 };
 
@@ -530,7 +530,7 @@ private:
     root_node m_root;
 
     pointer terminator() const { return (pointer)((byte*)&m_root.parent_ - THOR_OFFSET_OF(value_type, *LINK)); }
-    void verify_iterator(const iterator_base& i) const { THOR_DEBUG_ASSERT(i.owner_ == this); }
+    void verify_iterator(const iterator_base& i) const { THOR_UNUSED(i); THOR_ASSERT(i.owner_ == this); }
 
     key_compare& key_comp()
     {
@@ -1016,6 +1016,7 @@ private:
 
     void internal_set_owner(pointer p)
     {
+        THOR_UNUSED(p);
 #ifdef THOR_DEBUG
         while (p)
         {

@@ -28,7 +28,7 @@ namespace thor
 template <typename T_REFCOUNT_POLICY = policy::thread_safe_ref_count,
           typename T_DELETE_POLICY = policy::delete_this_on_zero_refcount,
           size_type initial_refcount = 0>
-class ref_counted : private T_REFCOUNT_POLICY, private T_DELETE_POLICY
+class ref_counted : private T_REFCOUNT_POLICY, protected T_DELETE_POLICY
 {
     typedef T_REFCOUNT_POLICY refcount_policy;
     typedef T_DELETE_POLICY delete_policy;

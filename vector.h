@@ -799,7 +799,7 @@ protected:
         THOR_DEBUG_ASSERT(can_swap());
     }
 
-    void verify_iterator(const iterator_base& i) const { THOR_DEBUG_ASSERT(i.m_vector == this); }
+    void verify_iterator(const iterator_base& i) const { THOR_UNUSED(i); THOR_ASSERT(i.m_vector == this); }
 };
 
 // The vector class that allows preallocation. Inherits from the base vector class

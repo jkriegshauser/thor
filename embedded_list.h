@@ -725,6 +725,7 @@ protected:
 
     void set_owner(void* owner)
     {
+        THOR_UNUSED(owner);
 #ifdef THOR_DEBUG
         T* p = m_head.next;
         while (p != terminator())
@@ -735,7 +736,7 @@ protected:
 #endif
     }
 
-    void verify_iterator(const iterator_base& i) const { THOR_DEBUG_ASSERT(i.m_list == this); }
+    void verify_iterator(const iterator_base& i) const { THOR_UNUSED(i); THOR_ASSERT(i.m_list == this); }
 
     // Helper functions
     template <class BinaryPredicate> T* unique_internal(BinaryPredicate pred)

@@ -72,6 +72,12 @@ enum { THOR_GUARANTEED_ALIGNMENT = (2 * sizeof(thor_size_type)) };
 #define THOR_DEBUG_ASSERT(expr) static_cast<void>(0)
 #endif
 
+#if defined(THOR_CHECKED_BUILD) || defined(THOR_DEBUG)
+#define THOR_CHECKED(expr)  (void)((!!(expr))||(__debugbreak(), 1))
+#else
+#define THOR_CHECKED(expr)  static_cast<void>(0)
+#endif
+
 #define THOR_COMPILETIME_ASSERT(expr,msg) typedef char ERROR_##msg[1][(expr)]
 
 inline int SuppressWarning( int i ) { return i; }
@@ -82,6 +88,8 @@ inline int SuppressWarning( int i ) { return i; }
 #define THOR_OFFSET_OF(__struct, __member) (size_t)((thor_byte*)&(((__struct*)1)->__member) - (thor_byte*)1)
 
 #define THOR_INIT_MEM(__addr, __bytes, __pattern) memset((__addr), (__pattern), (__bytes))
+
+#define THOR_MATCH_TYPE(t1, t2) THOR_ASSERT((t1*)0 == (t2*)0)
 
 #ifdef THOR_DEBUG
 #define THOR_DEBUG_INIT_MEM(__addr, __bytes, __pattern) THOR_INIT_MEM(__addr, __bytes, __pattern)

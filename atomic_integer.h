@@ -47,6 +47,8 @@ public:
     T operator -- (int);  /* atomic_integer-- */
     T operator ++ ();     /* ++atomic_integer */
     T operator ++ (int);  /* atomic_integer++ */
+    T operator += (T rhs);
+    T operator -= (T rhs);
     
     operator T () const;
 

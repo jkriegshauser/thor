@@ -18,6 +18,7 @@
  * - bucket_count() will always return powers-of-two whereas some other implementations use
  *   prime numbers. The power-of-two implementation is faster.
  * - equal_range() supports an optional count parameter
+ * - A PartitionPolicy can be used to control the bucketizing scheme (base2, prime, etc)
  *
  * hash_set/hash_multiset - Non-ordered simple associative containers
  *   Time:
@@ -58,13 +59,22 @@
 #include "sort.h"
 #endif
 
+#ifndef THOR_POLICY_H
+#include "policy.h"
+#endif
+
 namespace thor
 {
 
 // thor::hash_set
-template<class Key, class HashFunc = hash<Key> > class hash_set
+template
+<
+    class Key,
+    class HashFunc = hash<Key>,
+    class PartitionPolicy = policy::base2_partition
+> class hash_set
 {
-    typedef hashtable<Key, Key, HashFunc, identity<Key> > hashtable_type;
+    typedef hashtable<Key, Key, HashFunc, identity<Key>, PartitionPolicy> hashtable_type;
     typedef typename hashtable_type::iterator mutable_iterator;
     mutable_iterator make_mutable(typename hashtable_type::const_iterator pos) const { return *(mutable_iterator*)&pos; }
     hashtable_type m_hashtable;
@@ -163,9 +173,14 @@ public:
 };
 
 // thor::hash_multiset
-template<class Key, class HashFunc = hash<Key> > class hash_multiset
+template
+<
+    class Key,
+    class HashFunc = hash<Key>,
+    class PartitionPolicy = policy::base2_partition
+> class hash_multiset
 {
-    typedef hashtable<Key, Key, HashFunc, identity<Key> > hashtable_type;
+    typedef hashtable<Key, Key, HashFunc, identity<Key>, PartitionPolicy> hashtable_type;
     typedef typename hashtable_type::iterator mutable_iterator;
     mutable_iterator make_mutable(typename hashtable_type::const_iterator pos) const { return *(mutable_iterator*)&pos; }
     hashtable_type m_hashtable;

@@ -919,7 +919,7 @@ protected:
 
     list_node* terminator() const { return (list_node*)&m_head; }
 
-    void verify_iterator(const iterator_base& i) const { THOR_DEBUG_ASSERT(i.m_list == this); }
+    void verify_iterator(const iterator_base& i) const { THOR_UNUSED(i); THOR_ASSERT(i.m_list == this); }
 
     template <class BinaryPredicate> void unique_internal(BinaryPredicate pred)
     {

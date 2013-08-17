@@ -20,10 +20,10 @@ TEST(base64, initial)
         thor::vector<byte> data2;
         thor::string output;
         thor::base64_encode(false, data, output);
-        EXPECT_NE(0, output.length());
+        EXPECT_NE(0U, output.length());
 
         thor::base64_decode(data2, output);
-        EXPECT_NE(0, data2.size());
+        EXPECT_NE(0U, data2.size());
 
         EXPECT_TRUE(data == data2);
     }
@@ -33,10 +33,10 @@ TEST(base64, initial)
         thor::vector<byte> data2;
         thor::string output;
         thor::base64_encode(true, data, output);
-        EXPECT_NE(0, output.length());
+        EXPECT_NE(0U, output.length());
 
         thor::base64_decode(data2, output);
-        EXPECT_NE(0, data2.size());
+        EXPECT_NE(0U, data2.size());
 
         EXPECT_TRUE(data == data2);
     }

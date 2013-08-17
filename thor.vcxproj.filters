@@ -156,6 +156,27 @@
     <ClInclude Include="base64.h">
       <Filter>Miscellaneous</Filter>
     </ClInclude>
+    <ClInclude Include="shared_ptr.h">
+      <Filter>Miscellaneous</Filter>
+    </ClInclude>
+    <ClInclude Include="auto_ptr.h">
+      <Filter>Miscellaneous</Filter>
+    </ClInclude>
+    <ClInclude Include="job_queue.h">
+      <Filter>Concurrency</Filter>
+    </ClInclude>
+    <ClInclude Include="scheduler.h">
+      <Filter>Miscellaneous</Filter>
+    </ClInclude>
+    <ClInclude Include="strong_type.h">
+      <Filter>Miscellaneous</Filter>
+    </ClInclude>
+    <ClInclude Include="time_util.h">
+      <Filter>Miscellaneous</Filter>
+    </ClInclude>
+    <ClInclude Include="atomic_pointer.h">
+      <Filter>Concurrency</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="win\thread_base_win.inl">
@@ -169,6 +190,9 @@
     </None>
     <None Include="win\semaphore_win.inl">
       <Filter>Internal\win</Filter>
+    </None>
+    <None Include="time_util.inl">
+      <Filter>Internal</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -198,6 +222,9 @@
     </ClCompile>
     <ClCompile Include="base64.cpp">
       <Filter>Miscellaneous</Filter>
+    </ClCompile>
+    <ClCompile Include="win\time_util_win.cpp">
+      <Filter>Internal\win</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

@@ -1137,6 +1137,7 @@ public:
 private:
     void verify_iterator(const iterator_base& b) const
     {
+        THOR_UNUSED(b);
         THOR_DEBUG_ASSERT(b.m_node != 0); // Must have a valid node
         THOR_DEBUG_ASSERT(b.m_owner == this);  // Owner must match
         THOR_DEBUG_ASSERT(b.m_node == terminator() || b.m_value != 0); // Null values are only allowed for the terminator

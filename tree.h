@@ -524,7 +524,7 @@ private:
     empty_member_opt m_root;
 
     tree_node* terminator() const { return (tree_node*)&static_cast<const tree_node_base&>(m_root); }
-    void verify_iterator(const iterator_base& i) const { THOR_DEBUG_ASSERT(i.m_owner == this); }
+    void verify_iterator(const iterator_base& i) const { THOR_UNUSED(i); THOR_ASSERT(i.m_owner == this); }
 
     key_compare& key_comp()
     {

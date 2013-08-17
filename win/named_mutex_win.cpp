@@ -11,6 +11,8 @@
 
 #include "../named_mutex.h"
 
+#include "../basic_string.h"
+
 #define WIN32_EXTRA_LEAN 1
 #include <Windows.h>
 

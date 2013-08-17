@@ -29,8 +29,16 @@
 namespace thor
 {
 
-template<typename Key, typename Value, typename HashFunc, typename KeyFromValue> class hashtable
+template
+<
+    typename Key,
+    typename Value,
+    typename HashFunc,
+    typename KeyFromValue,
+    typename PartitionPolicy
+> class hashtable
 {
+    typedef PartitionPolicy partition_type;
     struct hash_node_base;
     struct hash_node;
 public:
@@ -543,7 +551,7 @@ private:
     {
         resize(size() + 1);
         const size_type hashval = hash_funct()(k);
-        const size_type bucket = get_bucket_index(hashval);
+        const size_type bucket = partition_type::bucket_index(hashval, bucket_count());
         hash_node*& b = m_root.m_buckets[bucket];
         hash_node* iter = terminator();
         if (b != 0)
@@ -569,7 +577,7 @@ private:
                     break;
                 }
                 iter = iter->hashnext;
-            } while (iter != terminator() && get_bucket_index(iter->hashval) == bucket);
+            } while (iter != terminator() && partition_type::bucket_index(iter->hashval, bucket_count()) == bucket);
         }
 
         // Insert new node before iter
@@ -588,7 +596,7 @@ private:
     {
         resize(size() + 1);
         const size_type hashval = hash_funct()(k);
-        const size_type bucket = get_bucket_index(hashval);
+        const size_type bucket = partition_type::bucket_index(hashval, bucket_count());
         hash_node*& b = m_root.m_buckets[bucket];
         hash_node* iter = terminator();
         if (b != 0)
@@ -614,7 +622,7 @@ private:
                     break;
                 }
                 iter = iter->hashnext;
-            } while (iter != terminator() && get_bucket_index(iter->hashval) == bucket);
+            } while (iter != terminator() && partition_type::bucket_index(iter->hashval, bucket_count()) == bucket);
         }
 
         // Insert new node before iter
@@ -635,17 +643,11 @@ private:
         if (0 == bc)
         {
             // Initial size
-            bc = 32;
+            bc = partition_type::initial_size;
         }
-        // double bucket count until we've exceeded n or reached approximately half of the max of size_type (i.e. 2 billion on a 32-bit machine)
-        while (bc < n && bc < ~(size_type(-1)>>1))
-        {
-            bc <<= 1;
-        }
+        bc = partition_type::resize(bc, n);
         if (bc != bucket_count())
         {
-            THOR_DEBUG_ASSERT((bc & (bc-1))==0); // assure power of two
-
             // Build the larger bucket array
             memory::align_alloc<hash_node*>::free(m_root.m_buckets);
             m_root.m_buckets = memory::align_alloc<hash_node*>::alloc(bc);
@@ -662,7 +664,7 @@ private:
                 hash_node* prev = node->hashprev;
 
                 // Current item may be at a new bucket index
-                hash_node*& b = m_root.m_buckets[ get_bucket_index(node->hashval) ];
+                hash_node*& b = m_root.m_buckets[ partition_type::bucket_index(node->hashval, bucket_count()) ];
                 hash_node* insertnode = b != 0 ? b : m_root.m_hashhead /*newroot.m_head*/;
 
                 // Always add to the front of the bucket or, if bucket is empty, the entire list
@@ -682,7 +684,7 @@ private:
         if (bucket_count() != 0)
         {
             const size_type hashval = hash_funct()(k);
-            const size_type bucket = get_bucket_index(hashval);
+            const size_type bucket = partition_type::bucket_index(hashval, bucket_count());
             hash_node* node = m_root.m_buckets[bucket];
             if (node)
             {
@@ -705,7 +707,7 @@ private:
                         return terminator();
                     }
                     node = node->hashnext;
-                } while (node != terminator() && get_bucket_index(node->hashval) == bucket);
+                } while (node != terminator() && partition_type::bucket_index(node->hashval, bucket_count()) == bucket);
             }
         }
         return terminator();
@@ -717,11 +719,11 @@ private:
         n->hashnext->hashprev = n->hashprev;
         n->listprev->listnext = n->listnext;
         n->listnext->listprev = n->listprev;
-        const size_type bucket = get_bucket_index(n->hashval);
+        const size_type bucket = partition_type::bucket_index(n->hashval, bucket_count());
         hash_node*& b = m_root.m_buckets[bucket];
         if (b == n)
         {
-            if (n->hashnext == terminator() || get_bucket_index(n->hashnext->hashval) != bucket)
+            if (n->hashnext == terminator() || partition_type::bucket_index(n->hashnext->hashval, bucket_count()) != bucket)
             {
                 // bucket is now empty
                 b = 0;
@@ -738,17 +740,13 @@ private:
     hash_node* terminator() const { return (hash_node*)&m_root.m_listhead; }
     void verify_iterator(const iterator_base& i) const
     {
-        THOR_DEBUG_ASSERT(i.m_owner == this);
+        THOR_UNUSED(i);
+        THOR_ASSERT(i.m_owner == this);
     }
 
     hasher& hash_funct()
     {
         return static_cast<hasher&>(m_root);
-    }
-
-    size_type get_bucket_index(size_type hashval) const
-    {
-        return hashval & (bucket_count() - 1);
     }
 
     // Inherit from hasher since hasher generally has no members

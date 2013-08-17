@@ -5,9 +5,9 @@
 
 using namespace thor;
 
-template <class Key, class T, embedded_hash_multimap_link<Key, T> T::*LINK> void test_ehmmap()
+template <class Key, class T, embedded_hash_multimap_link<Key, T> T::*LINK, class T_PARTITION_POLICY> void test_ehmmap()
 {
-    typedef embedded_hash_multimap<Key, T, LINK> map;
+    typedef embedded_hash_multimap<Key, T, LINK, thor::hash<Key>, T_PARTITION_POLICY> map;
 
     {
         map m;
@@ -32,5 +32,6 @@ public:
 
 TEST(test_ehmmap, test_ehmmap)
 {
-    test_ehmmap<string, MyMultimapTest, &MyMultimapTest::link>();
+    test_ehmmap<string, MyMultimapTest, &MyMultimapTest::link, thor::policy::base2_partition>();
+    test_ehmmap<string, MyMultimapTest, &MyMultimapTest::link, thor::policy::prime_number_partition>();
 }

@@ -31,6 +31,7 @@
  * - Raw pointer support:
  *   * delete_all() will delete the Value only (not the Key) for all items in the container, followed by a clear().
  * - equal_range() supports an optional count parameter
+ * - A PartitionPolicy can be used to control the bucketizing scheme (base2, prime, etc)
  *
  * hash_map/hash_multimap - Non-ordered associative containers
  *   Time:
@@ -79,11 +80,21 @@
 #include "list.h"
 #endif
 
+#ifndef THOR_POLICY_H
+#include "policy.h"
+#endif
+
 namespace thor
 {
 
 // thor::hash_map
-template<class Key, class Data, class HashFunc = hash<Key> > class hash_map
+template
+<
+    class Key,
+    class Data,
+    class HashFunc = hash<Key>,
+    class PartitionPolicy = policy::base2_partition
+> class hash_map
 {
 public:
     typedef Key key_type;
@@ -92,7 +103,7 @@ public:
     typedef HashFunc hasher;
 
 private:
-    typedef hashtable<key_type, value_type, hasher, select1st<value_type> > hashtable_type;
+    typedef hashtable<key_type, value_type, hasher, select1st<value_type>, PartitionPolicy> hashtable_type;
     hashtable_type m_hashtable;
 
 public:
@@ -237,7 +248,13 @@ public:
 };
 
 // thor::hash_multimap
-template<class Key, class Data, class HashFunc = hash<Key> > class hash_multimap
+template
+<
+    class Key,
+    class Data,
+    class HashFunc = hash<Key>,
+    class PartitionPolicy = policy::base2_partition
+> class hash_multimap
 {
 public:
     typedef Key key_type;
@@ -246,7 +263,7 @@ public:
     typedef HashFunc hasher;
 
 private:
-    typedef hashtable<key_type, value_type, hasher, select1st<value_type> > hashtable_type;
+    typedef hashtable<key_type, value_type, hasher, select1st<value_type>, PartitionPolicy> hashtable_type;
     hashtable_type m_hashtable;
 
 public:
