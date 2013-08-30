@@ -26,6 +26,7 @@ namespace
     }
     
     static uint64 frequency = get_frequency();
+    static uint64 frequency_d1k = get_frequency() / 1000ULL;
 }
 
 namespace thor
@@ -38,8 +39,10 @@ seconds seconds_now() THOR_NOTHROW
 {
     static DWORD lastUpdateTick = 0;
     static uint64 lastTime = 0;
-    if ((::GetTickCount() - lastUpdateTick) > 10)
+    const DWORD updateTick = ::GetTickCount();
+    if ((updateTick - lastUpdateTick) > 10)
     {
+        lastUpdateTick = updateTick;
         THOR_COMPILETIME_ASSERT(sizeof(FILETIME) == sizeof(uint64), InvalidAssumption);
         ::GetSystemTimeAsFileTime((LPFILETIME)&lastTime);
         lastTime -= EpochAdjustment;
@@ -74,23 +77,21 @@ milliseconds milliseconds_now() THOR_NOTHROW
 microseconds microseconds_now() THOR_NOTHROW
 {
     LARGE_INTEGER li;
-    ::QueryPerformanceCounter(&li);
+    BOOL b = ::QueryPerformanceCounter(&li);
+    THOR_UNUSED(b); THOR_ASSERT(b);
 
-    uint64 high = li.HighPart * 1000000ULL;
-    uint64 low = li.LowPart * 1000000ULL;
-    uint64 val = ((high / frequency) << 32) + ((((high % frequency) << 32) + low) / frequency);
-    return microseconds(val);
+    li.QuadPart *= 1000ULL;
+    return microseconds(li.QuadPart / frequency_d1k);
 }
 
 nanoseconds nanoseconds_now() THOR_NOTHROW
 {
     LARGE_INTEGER li;
-    ::QueryPerformanceCounter(&li);
+    BOOL b = ::QueryPerformanceCounter(&li);
+    THOR_UNUSED(b); THOR_ASSERT(b);
 
-    uint64 high = li.HighPart * 1000000000ULL;
-    uint64 low = li.LowPart * 1000000000ULL;
-    uint64 val = ((high / frequency) << 32) + ((((high % frequency) << 32) + low) / frequency);
-    return nanoseconds(val);
+    li.QuadPart *= 1000000ULL;
+    return nanoseconds(li.QuadPart / frequency_d1k);
 }
 
 }
