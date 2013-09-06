@@ -15,6 +15,8 @@
 #define WIN32_EXTRA_LEAN 1
 #include <Windows.h>
 
+#pragma warning (disable : 4307) // '+' integral constant overflow
+
 const static LONG MAX_LONG = ((LONG)-1) ^ (1 << ((8*sizeof(LONG))-1));
 
 namespace thor

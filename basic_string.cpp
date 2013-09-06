@@ -44,7 +44,7 @@ bool utf8_to_wide(const char* src, wstring& out)
             break;
 
         case 2:
-            c = (wstring::value_type)((*src++ & 0x1f) << 6);;
+            c = (wstring::value_type)((*src++ & 0x1f) << 6);
             c |= (*src++ & 0x3f);
             out.push_back(c);
             break;

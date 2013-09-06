@@ -26,6 +26,11 @@ namespace thor
 thor_size_type string_length(const char* s);
 thor_size_type string_length(const wchar_t* s);
 
+const char*    string_find(const char* s, char find);
+const wchar_t* string_find(const wchar_t* s, wchar_t find);
+const char*    string_find_right(const char* s, char find);
+const wchar_t* string_find_right(const wchar_t* s, wchar_t find);
+
 // String formatting
 thor_size_type string_format_count(const char* s, ...);
 thor_size_type string_format_count(const wchar_t* s, ...);
@@ -58,6 +63,28 @@ inline thor_size_type string_length(const char* s)
 inline thor_size_type string_length(const wchar_t* s)
 {
     return s ? ::wcslen(s) : 0;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+
+inline const char* string_find(const char* s, char val)
+{
+    return s ? ::strchr(s, val) : 0;
+}
+
+inline const wchar_t* string_find(const wchar_t* s, wchar_t val)
+{
+    return s ? ::wcschr(s, val) : 0;
+}
+
+inline const char* string_find_right(const char* s, char val)
+{
+    return s ? ::strrchr(s, val) : 0;
+}
+
+inline const wchar_t* string_find_right(const wchar_t* s, wchar_t val)
+{
+    return s ? ::wcsrchr(s, val) : 0;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -33,6 +33,7 @@ struct mutex_base
     {
         return (_RTL_CRITICAL_SECTION*)space_;
     }
+    THOR_DECLARE_NOCOPY(mutex_base);
 };
 
 }

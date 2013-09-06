@@ -212,9 +212,11 @@
     <ClCompile Include="test_base64.cpp" />
     <ClCompile Include="test_bitset.cpp" />
     <ClCompile Include="test_deque.cpp" />
+    <ClCompile Include="test_directory.cpp" />
     <ClCompile Include="test_embedded_hash_multimap.cpp" />
     <ClCompile Include="test_embedded_list.cpp" />
     <ClCompile Include="test_embedded_multimap.cpp" />
+    <ClCompile Include="test_file.cpp" />
     <ClCompile Include="test_hashmap.cpp" />
     <ClCompile Include="test_hashset.cpp" />
     <ClCompile Include="test_list.cpp" />

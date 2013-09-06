@@ -86,7 +86,8 @@ bool thread::start(bool start_suspended /*=false*/)
     {
         add_ref();
         stop_requested_ = 0;
-        handle_ = (void*)_beginthreadex(0, stack_size_, &internal::thread_base::start_thread_proc, static_cast<internal::thread_base*>(this), start_suspended ? CREATE_SUSPENDED : 0, &thread_id_.thread_id_);
+        THOR_ASSERT(stack_size_ <= UINT_MAX);
+        handle_ = (void*)_beginthreadex(0, (unsigned int)stack_size_, &internal::thread_base::start_thread_proc, static_cast<internal::thread_base*>(this), start_suspended ? CREATE_SUSPENDED : 0, &thread_id_.thread_id_);
         if (handle_ != (void*)INVALID_HANDLE_VALUE)
         {
             debug::set_thread_name(name_.c_str(), thread_id_);
@@ -121,7 +122,7 @@ bool thread::join(size_type timeout_ms)
     }
     else
     {
-        ms = timeout_ms;
+        ms = (DWORD)timeout_ms;
     }
 
     return ::WaitForSingleObject((HANDLE)handle_, ms) == WAIT_OBJECT_0;
@@ -129,7 +130,7 @@ bool thread::join(size_type timeout_ms)
 
 void thread::set_thread_priority(thread_priority priority)
 {
-    static DWORD priority_convert[] = {
+    static int priority_convert[] = {
         THREAD_PRIORITY_LOWEST, THREAD_PRIORITY_BELOW_NORMAL, THREAD_PRIORITY_NORMAL, THREAD_PRIORITY_ABOVE_NORMAL, THREAD_PRIORITY_HIGHEST,
     };
     THOR_COMPILETIME_ASSERT(priority_count == (sizeof(priority_convert)/sizeof(priority_convert[0])), InvalidAssumption);

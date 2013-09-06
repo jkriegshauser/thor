@@ -19,6 +19,9 @@
     <Filter Include="Internal\win">
       <UniqueIdentifier>{85c1c9a5-c6d5-402d-9f21-b4b615c049fe}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Filesystem">
+      <UniqueIdentifier>{8211a6bb-0d12-4d5b-b78f-538c79d79a6b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="basetypes.h">
@@ -180,6 +183,15 @@
     <ClInclude Include="thread_local.h">
       <Filter>Concurrency</Filter>
     </ClInclude>
+    <ClInclude Include="directory.h">
+      <Filter>Filesystem</Filter>
+    </ClInclude>
+    <ClInclude Include="file.h">
+      <Filter>Filesystem</Filter>
+    </ClInclude>
+    <ClInclude Include="auto_closer.h">
+      <Filter>Internal</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="win\thread_base_win.inl">
@@ -202,6 +214,15 @@
     </None>
     <None Include="thread_local.inl">
       <Filter>Internal</Filter>
+    </None>
+    <None Include="directory.inl">
+      <Filter>Internal</Filter>
+    </None>
+    <None Include="file.inl">
+      <Filter>Internal</Filter>
+    </None>
+    <None Include="win\directory_base_win.inl">
+      <Filter>Internal\win</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -236,6 +257,12 @@
       <Filter>Internal\win</Filter>
     </ClCompile>
     <ClCompile Include="win\thread_local_win.cpp">
+      <Filter>Internal\win</Filter>
+    </ClCompile>
+    <ClCompile Include="win\directory_win.cpp">
+      <Filter>Internal\win</Filter>
+    </ClCompile>
+    <ClCompile Include="win\file_win.cpp">
       <Filter>Internal\win</Filter>
     </ClCompile>
   </ItemGroup>

@@ -124,7 +124,7 @@ bool env_get(const char* var, string& out)
     DWORD size = ::GetEnvironmentVariableA(var, 0, 0);
     if (size == 0) return false;
     out.resize(size);
-    ::GetEnvironmentVariableA(var, &out[0], out.size());
+    ::GetEnvironmentVariableA(var, &out[0], (DWORD)out.size());
     out.pop_back(); // NUL char
     return true;
 }
@@ -135,7 +135,7 @@ bool env_get(const wchar_t* var, wstring& out)
     DWORD size = ::GetEnvironmentVariableW(var, 0, 0);
     if (size == 0) return false;
     out.resize(size);
-    ::GetEnvironmentVariableW(var, &out[0], out.size());
+    ::GetEnvironmentVariableW(var, &out[0], (DWORD)out.size());
     out.pop_back(); // NUL char
     return true;
 }
@@ -198,7 +198,7 @@ bool get_local_ip(wstring& out)
         {
             struct sockaddr_in* psin = (struct sockaddr_in*)(p->ai_addr);
             out.resize(32);
-            DWORD size = out.size();
+            DWORD size = (DWORD)out.size();
             if (::WSAAddressToStringW((struct sockaddr*)psin, sizeof(*psin), NULL, &out[0], &size) == 0 && size > 0)
             {
                 out.resize((size_type)(size - 1)); // remove appended NUL
@@ -252,7 +252,7 @@ void get_working_dir(wstring& out)
     DWORD len = ::GetCurrentDirectoryW(0, NULL);
     THOR_DEBUG_ASSERT(len > 0);
     out.resize(len);
-    ::GetCurrentDirectoryW(out.size(), &out[0]);
+    ::GetCurrentDirectoryW((DWORD)out.size(), &out[0]);
     THOR_DEBUG_ASSERT(out.back() == wstring::value_type(0));
     out.pop_back(); // Remove NUL
 }
@@ -281,7 +281,7 @@ void get_module_path(wstring& out)
     DWORD len = ::GetDllDirectoryW(0, 0);
     THOR_DEBUG_ASSERT(len > 0);
     out.resize(len);
-    len = ::GetDllDirectoryW(out.size(), &out[0]);
+    len = ::GetDllDirectoryW((DWORD)out.size(), &out[0]);
     THOR_DEBUG_ASSERT(out.back() == wstring::value_type(0));
     out.pop_back(); // Remove NUL
 }
@@ -311,7 +311,7 @@ void get_absolute_path(const wchar_t* relative, wstring& absolute)
     DWORD len = ::GetFullPathNameW(relative, 0, 0, 0);
     THOR_DEBUG_ASSERT(len > 0);
     absolute.resize(len);
-    ::GetFullPathNameW(relative, absolute.size(), &absolute[0], 0);
+    ::GetFullPathNameW(relative, (DWORD)absolute.size(), &absolute[0], 0);
     THOR_DEBUG_ASSERT(absolute.back() == wstring::value_type(0));
     
     // Apparently GetFullPathNameW() lies to us about the length. Measure the string here.
